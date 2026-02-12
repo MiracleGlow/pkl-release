@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tambah-notif.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row">
+
+        <!-- KOLOM KIRI: FORM EDITOR -->
+        <div class="col-lg-8 mx-auto">
+            <div class="card-native h-100 position-relative">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="icon-box bg-soft-blue mb-0" style="width: 45px; height: 45px;">
+                            <i class="bi bi-pencil-square"></i>
+                        </div>
+                        <div>
+                            <h2 class="h5 fw-bold m-0 text-main">Edit Notifikasi</h2>
+                            <p class="small text-muted m-0">Perbarui informasi notifikasi yang sudah terkirim</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="announcementForm" method="POST"
+                    action="{{ url_for('notifications.edit_notif', notif_id=notif.id) }}">
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Judul Pengumuman</label>
+                        <input type="text" name="title" class="form-custom" placeholder="Contoh: Jadwal Rapat Evaluasi"
+                            value="{{ notif.title }}" required>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small fw-bold">Kategori</label>
+                            <select name="category" class="form-custom">
+                                <option value="pengumuman" {% if notif.category=='pengumuman' %}selected{% endif %}>📢
+                                    Pengumuman / Umum</option>
+                                <option value="undangan" {% if notif.category=='undangan' %}selected{% endif %}>📩
+                                    Undangan</option>
+
+                                <option value="peringatan" {% if notif.category=='peringatan' %}selected{% endif %}>⚠️
+                                    Peringatan</option>
+                            </select>
+                        </div>
+
+                        <!-- Target Audiens (Read Only) -->
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small fw-bold">Target Audiens</label>
+                            <div class="form-custom bg-light text-muted d-flex align-items-center">
+                                <i class="bi bi-lock-fill me-2"></i> {{ target_name }}
+                            </div>
+                            <!-- Hidden input to satisfy JS validation -->
+                            <input type="hidden" id="selectedAudienceValue" value="FIXED_TARGET">
+                        </div>
+                    </div>
+
+                    <!-- SECTION KHUSUS UNDANGAN -->
+                    <div id="invitationFields" style="display: none;">
+                        <!-- Keperluan (Manual Input) -->
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-bold">Keperluan / Agenda</label>
+                            <input type="text" name="purpose" class="form-custom"
+                                placeholder="Contoh: Pembahasan Anggaran Tahunan" value="{{ notif.purpose or '' }}">
+                        </div>
+
+                        <!-- Waktu Acara & Lokasi (Row) -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label text-muted small fw-bold">Waktu Acara</label>
+                                <input type="datetime-local" name="event_time" class="form-custom" id="eventTimeInput"
+                                    value="{{ notif.event_time_iso or '' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-muted small fw-bold">Lokasi</label>
+                                <input type="text" name="location" class="form-custom"
+                                    placeholder="Contoh: Ruang Rapat Utama / Google Meet"
+                                    value="{{ notif.location or '' }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ACCORDION SETTINGS (For Undangan) -->
+                    <div class="accordion-native" id="settingsAccordion">
+                        <button type="button" class="accordion-native-header" id="accordionToggle">
+                            <span>⚙️ Pengaturan Respon & Verifikasi (Opsional)</span>
+                            <span class="arrow">▾</span>
+                        </button>
+
+                        <div class="accordion-native-content" id="accordionContent">
+
+                            <!-- CONTENT FOR UNDANGAN -->
+                            <div id="undanganSettings" style="display: none;">
+                                <div class="form-group-native">
+                                    <label>Batas Respon Undangan</label>
+                                    <select id="responseLimitSelect">
+                                        <option value="event">Sampai waktu acara (default)</option>
+                                        <option value="1h">1 jam sebelum acara</option>
+                                        <option value="3h">3 jam sebelum acara</option>
+                                        <option value="1d">1 hari sebelum acara</option>
+                                    </select>
+                                    <small>Penerima wajib merespon sebelum batas ini.</small>
+                                </div>
+
+                                <div class="form-group-native">
+                                    <label>Batas Verifikasi Kehadiran</label>
+                                    <div class="inline-input">
+                                        <input type="number" id="verifyLimitInput" value="24" min="1" />
+                                        <span>jam setelah acara</span>
+                                    </div>
+                                    <small>Default 24 jam setelah waktu acara.</small>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="summary-text" id="summaryText">
+                            Batas respon: sampai waktu acara · Verifikasi: 24 jam
+                        </div>
+                    </div>
+
+                    <!-- Hidden Real Inputs -->
+                    <input type="hidden" name="deadline" id="realDeadline" value="{{ notif.deadline_iso or '' }}">
+                    <input type="hidden" name="confirmation_deadline" id="realConfirmDeadline"
+                        value="{{ notif.confirmation_deadline_iso or '' }}">
+
+                    <!-- Editor -->
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Isi Pesan</label>
+                        <div class="editor-wrapper">
+                            <div class="editor-toolbar">
+                                <button type="button" class="editor-btn" data-cmd="bold" onclick="formatDoc('bold')"><i
+                                        class="bi bi-type-bold"></i></button>
+                                <button type="button" class="editor-btn" data-cmd="italic"
+                                    onclick="formatDoc('italic')"><i class="bi bi-type-italic"></i></button>
+                                <button type="button" class="editor-btn" data-cmd="insertUnorderedList"
+                                    onclick="formatDoc('insertUnorderedList')"><i class="bi bi-list-ul"></i></button>
+                                <div class="editor-divider"></div>
+                                <button type="button" class="editor-btn" onclick="addLink()"><i
+                                        class="bi bi-link-45deg"></i></button>
+                                <button type="button" class="editor-btn" onclick="triggerImageUpload()"><i
+                                        class="bi bi-image"></i></button>
+                                <input type="file" id="imageInput" accept="image/*" style="display: none;"
+                                    onchange="handleImageUpload(this)">
+                            </div>
+                            <div id="editor" class="editor-content" contenteditable="true" spellcheck="false"
+                                placeholder="Tulis detail notifikasi..."></div>
+                            <input type="hidden" name="content" id="hiddenContent" value='{{ notif.content|safe }}'>
+                        </div>
+                    </div>
+
+                    <div class="action-footer">
+                        <a href="{{ url_for('notifications.notif') }}"
+                            class="btn btn-custom btn-outline-custom">Batal</a>
+                        <button type="submit" class="btn btn-custom btn-primary-custom ps-4 pe-4"
+                            onclick="prepareSubmit(event)">
+                            Simpan Perubahan <i class="bi bi-check-circle-fill ms-2"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Empty Map used by JS, required to exist
+    const audienceMap = {};
+
+    // Inject content to editor on load
+    document.addEventListener('DOMContentLoaded', () => {
+        const initialContent = document.getElementById('hiddenContent').value;
+        const editor = document.getElementById('editor');
+        if (editor && initialContent) {
+            editor.innerHTML = initialContent;
+        }
+
+        const cat = "{{ notif.category }}";
+        if (cat === 'undangan') {
+            const eventTimeStr = "{{ notif.event_time_iso }}";
+            const deadlineStr = "{{ notif.deadline_iso }}";
+            const select = document.getElementById('responseLimitSelect');
+
+            if (eventTimeStr && deadlineStr && select) {
+                const eventTime = new Date(eventTimeStr);
+                const deadline = new Date(deadlineStr);
+                const diffMs = eventTime - deadline;
+                const diffHrs = Math.round(diffMs / (1000 * 60 * 60)); // hours
+
+                if (diffHrs >= 23 && diffHrs <= 25) select.value = '1d';
+                else if (diffHrs >= 2 && diffHrs <= 4) select.value = '3h';
+                else if (diffHrs === 1) select.value = '1h';
+                else select.value = 'event';
+            }
+        }
+    });
+</script>
+<script src="{{ url_for('static', filename='js/tambah-notif.js') }}"></script>
+{% endblock %}

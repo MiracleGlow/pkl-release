@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* --- INTEGRASI TEMA GLOBAL --- */
+    .page-title {
+        color: var(--text-main);
+    }
+
+    /* Override Bootstrap Card */
+    .card {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-color);
+        color: var(--text-main);
+    }
+
+    /* Override Form Input & Select */
+    .form-control,
+    .form-select {
+        background-color: var(--bg-body);
+        border-color: var(--border-color);
+        color: var(--text-main);
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        background-color: var(--bg-card);
+        border-color: var(--primary-color);
+        color: var(--text-main);
+        box-shadow: 0 0 0 0.25rem var(--primary-light);
+    }
+
+    /* Placeholder text color fix */
+    .form-control::placeholder {
+        color: var(--text-muted);
+        opacity: 0.7;
+    }
+
+    /* Modal Styling */
+    .modal-content {
+        background-color: var(--bg-card);
+        color: var(--text-main);
+        border: 1px solid var(--border-color);
+    }
+
+    .btn-close {
+        filter: invert(var(--invert-value, 0));
+        /* Fix icon close di dark mode */
+    }
+
+    [data-theme="dark"] .btn-close {
+        --invert-value: 1;
+    }
+
+    /* --- PERBAIKAN TABEL (BUG FIX) --- */
+
+    /* 1. Reset Variabel Bootstrap Table */
+    .custom-table {
+        --bs-table-color: var(--text-main);
+        --bs-table-bg: var(--bg-card);
+        --bs-table-border-color: var(--border-color);
+        --bs-table-hover-bg: var(--bg-body);
+        /* Warna saat di-hover */
+        --bs-table-hover-color: var(--text-main);
+
+        color: var(--text-main);
+        border-color: var(--border-color);
+        background-color: var(--bg-card);
+        /* Pastikan background tabel mengikuti kartu */
+    }
+
+    /* 2. Paksa Warna Header & Cell */
+    .custom-table thead th {
+        background-color: var(--bg-body) !important;
+        /* Paksa ganti warna header */
+        color: var(--text-muted);
+        border-bottom: 2px solid var(--border-color);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+    }
+
+    .custom-table tbody td {
+        background-color: var(--bg-card);
+        /* Paksa background cell */
+        color: var(--text-main);
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    /* 3. Fix Hover State */
+    .custom-table.table-hover tbody tr:hover td {
+        background-color: var(--primary-light);
+        /* Warna hover yang lebih cantik */
+        color: var(--text-main);
+    }
+
+    /* Helper Classes */
+    .text-main {
+        color: var(--text-main) !important;
+    }
+
+    .text-muted-theme {
+        color: var(--text-muted) !important;
+    }
+
+    /* --- MOBILE CARD VIEW (RESPONSIVE) --- */
+    @media (max-width: 767.98px) {
+        .custom-table thead {
+            display: none;
+        }
+
+        /* Reset background table wrapper di mobile */
+        .custom-table,
+        .custom-table tbody,
+        .custom-table tr,
+        .custom-table td {
+            display: block;
+            width: 100%;
+        }
+
+        .custom-table tbody tr {
+            margin-bottom: 1rem;
+            background-color: var(--bg-card) !important;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+        }
+
+        .custom-table tbody td {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem !important;
+            border-bottom: 1px solid var(--border-color);
+            text-align: right;
+            background-color: var(--bg-card) !important;
+            /* Pastikan tidak transparan */
+        }
+
+        /* Label Kolom */
+        .custom-table tbody td::before {
+            content: attr(data-label);
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-right: 1rem;
+            text-align: left;
+        }
+
+        /* Header Kartu (Kolom User) */
+        .custom-table tbody td[data-label="User"] {
+            background-color: var(--bg-body) !important;
+            /* Beda warna untuk header kartu */
+            border-bottom: 1px solid var(--border-color);
+            justify-content: flex-start;
+        }
+
+        .custom-table tbody td[data-label="User"]::before {
+            display: none;
+        }
+
+        /* Footer Kartu (Aksi) */
+        .custom-table tbody td[data-label="Aksi"] {
+            justify-content: flex-end;
+            border-bottom: none;
+        }
+    }
+</style>
+
+<div class="container-fluid content-container">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="page-title h3 mb-1 fw-bold">Kelola User</h1>
+            <p class="text-muted-theme mb-0">Manajemen pengguna sistem · <span class="fw-semibold" style="color: var(--primary-color);">{{ users|length }}</span> total user</p>
+        </div>
+        <button class="btn btn-primary" style="background-color: var(--primary-color); border: none;"
+            data-bs-toggle="modal" data-bs-target="#addUserModal">
+            <i class="bi bi-plus-lg me-2"></i>Tambah User
+        </button>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="card shadow-sm border-0 rounded-4"
+        style="border-radius: var(--radius-md) !important; box-shadow: var(--shadow-soft) !important;">
+        <div class="card-body p-0">
+            <div class="">
+                <table class="table table-hover align-middle mb-0 mobile-table custom-table">
+                    <thead>
+                        <tr>
+                            <th class="ps-4 py-3">User</th>
+                            <th class="py-3">Kontak</th>
+                            <th class="py-3">Role</th>
+                            <th class="py-3 text-end pe-4">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if users %}
+                        {% for user in users %}
+                        <tr>
+                            <td class="ps-4 py-3" data-label="User">
+                                <div class="d-flex align-items-center">
+                                    <img src="{{ user.avatar }}" class="rounded-circle me-3" width="40" height="40"
+                                        alt="{{ user.username }}" style="border: 2px solid var(--border-color);">
+                                    <div class="text-start">
+                                        <div class="fw-bold text-main">{{ user.full_name }}</div>
+                                        <div class="text-muted-theme small">@{{ user.username }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3" data-label="Kontak">
+                                <div class="d-flex flex-column text-end-mobile">
+                                    <span class="text-muted-theme small"><i class="bi bi-envelope me-1"></i> {{
+                                        user.email }}</span>
+                                    {% if user.phone %}
+                                    <span class="text-muted-theme small mt-1"><i class="bi bi-telephone me-1"></i> {{
+                                        user.phone }}</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="py-3" data-label="Role">
+                                {% if user.role == 'superadmin' %}
+                                <span class="badge rounded-pill px-3"
+                                    style="background-color: rgba(220, 53, 69, 0.1); color: #dc3545;">Superadmin</span>
+                                {% elif user.role == 'admin' %}
+                                <span class="badge rounded-pill px-3"
+                                    style="background-color: rgba(255, 193, 7, 0.1); color: #ffc107;">Admin</span>
+                                {% else %}
+                                <span class="badge rounded-pill px-3"
+                                    style="background-color: var(--primary-light); color: var(--primary-color);">{{
+                                    user.role|capitalize }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-4 py-3" data-label="Aksi">
+                                {% if user.id != session.get('user_id') %}
+                                <button class="btn btn-sm btn-outline-primary me-1"
+                                    style="color: var(--primary-color); border-color: var(--primary-color);"
+                                    onclick='openEditModal({{ user|tojson|safe }})' title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger"
+                                    onclick="confirmDelete({{ user.id }}, '{{ user.username }}')" title="Hapus">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                                {% else %}
+                                <span class="text-muted-theme small fst-italic">Akun Anda</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center py-5 text-muted-theme">
+                                <i class="bi bi-people display-6 d-block mb-3"></i>
+                                Belum ada user user selain Anda.
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addUserModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold">Tambah User Baru</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('admin.add_user') }}" method="POST">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small text-muted-theme text-uppercase fw-bold ls-1">Informasi
+                            Dasar</label>
+                        <input type="text" class="form-control mb-2" name="full_name" placeholder="Nama Lengkap"
+                            required>
+                        <input type="text" class="form-control mb-2" name="username"
+                            placeholder="Username (tanpa spasi)" required pattern="^\S+$">
+                        <input type="email" class="form-control" name="email" placeholder="Alamat Email" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-muted-theme text-uppercase fw-bold ls-1">Keamanan &
+                            Akses</label>
+                        <input type="password" class="form-control mb-2" name="password" placeholder="Password" required
+                            minlength="6">
+                        <select class="form-select" name="role">
+                            <option value="member" selected>Member</option>
+                            <option value="ketua_bidang">Ketua Bidang</option>
+                            <option value="ketua_divisi">Ketua Divisi</option>
+                            <option value="admin">Admin</option>
+                            <option value="superadmin">Superadmin</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-link text-muted-theme text-decoration-none"
+                        data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary px-4 rounded-pill"
+                        style="background-color: var(--primary-color); border: none;">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editUserModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold">Edit User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editUserForm" method="POST">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small text-muted-theme text-uppercase fw-bold ls-1">Informasi
+                            Dasar</label>
+                        <input type="text" class="form-control mb-2" id="edit_full_name" name="full_name" required>
+                        <input type="text" class="form-control mb-2" id="edit_username" name="username" required
+                            pattern="^\S+$">
+                        <input type="email" class="form-control" id="edit_email" name="email" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-muted-theme text-uppercase fw-bold ls-1">Keamanan &
+                            Akses</label>
+                        <input type="password" class="form-control mb-2" name="password" placeholder="Password Baru">
+                        <select class="form-select" id="edit_role" name="role">
+                            <option value="member">Member</option>
+                            <option value="ketua_bidang">Ketua Bidang</option>
+                            <option value="ketua_divisi">Ketua Divisi</option>
+                            <option value="admin">Admin</option>
+                            <option value="superadmin">Superadmin</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-link text-muted-theme text-decoration-none"
+                        data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary px-4 rounded-pill"
+                        style="background-color: var(--primary-color); border: none;">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<form id="deleteUserForm" method="POST" style="display: none;"></form>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function openEditModal(user) {
+        document.getElementById('edit_full_name').value = user.full_name;
+        document.getElementById('edit_username').value = user.username;
+        document.getElementById('edit_email').value = user.email;
+        document.getElementById('edit_role').value = user.role;
+        const form = document.getElementById('editUserForm');
+        form.action = `/kelola-user/edit/${user.id}`;
+        const modal = new bootstrap.Modal(document.getElementById('editUserModal'));
+        modal.show();
+    }
+
+    function confirmDelete(userId, username) {
+        if (confirm(`Apakah Anda yakin ingin menghapus user "${username}"?`)) {
+            const form = document.getElementById('deleteUserForm');
+            form.action = `/kelola-user/delete/${userId}`;
+            form.submit();
+        }
+    }
+</script>
+{% endblock %}

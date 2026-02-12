@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Daftar Akun | OZIFY</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap-icon/bootstrap-icons.css') }}">
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* --- 1. THEME CONFIGURATION --- */
+        :root {
+            --primary-color: #4361ee;
+            --primary-hover: #3a56d4;
+            --bg-body: #ffffff;
+            --bg-input: #f3f4f6;
+            --bg-card: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #9ca3af;
+            --border-color: #e5e7eb;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --shadow-soft: 0 10px 40px -10px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #6380ff;
+            --primary-hover: #546ee0;
+            --bg-body: #111827;
+            --bg-input: #1f2937;
+            --bg-card: #1f2937;
+            --text-main: #f9fafb;
+            --text-muted: #6b7280;
+            --border-color: #374151;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s, color 0.3s;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* --- 2. LAYOUT CONTAINER --- */
+        .auth-wrapper {
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 30px;
+            animation: slideUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        /* --- 3. LOGO & HEADER --- */
+        .brand-logo {
+            width: 60px;
+            height: 60px;
+            background: url("/static/icons/icon-256.webp") no-repeat center center;
+            background-size: cover;
+            border-radius: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 5px;
+            color: var(--text-main);
+        }
+
+        .page-subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        /* --- 4. STEP INDICATOR --- */
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .step-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .step-dot.active {
+            background: var(--primary-color);
+            transform: scale(1.2);
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.2);
+        }
+
+        .step-dot.completed {
+            background: var(--success-color);
+        }
+
+        .step-line {
+            width: 40px;
+            height: 3px;
+            background: var(--border-color);
+            border-radius: 2px;
+            transition: background 0.3s ease;
+        }
+
+        .step-line.active {
+            background: var(--primary-color);
+        }
+
+        /* --- 5. NATIVE INPUT FIELDS --- */
+        .input-group-native {
+            position: relative;
+            margin-bottom: 18px;
+        }
+
+        .input-group-native input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 2px solid transparent;
+            padding: 16px 20px 16px 50px;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .input-group-native input:focus {
+            background: var(--bg-body);
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 20px rgba(67, 97, 238, 0.15);
+        }
+
+        .input-group-native input.is-invalid {
+            border-color: var(--error-color);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            transition: color 0.2s;
+            pointer-events: none;
+        }
+
+        .input-group-native input:focus+.input-icon {
+            color: var(--primary-color);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 5px;
+            font-size: 1.1rem;
+        }
+
+        .input-hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            padding-left: 5px;
+        }
+
+        .input-hint i {
+            margin-right: 4px;
+        }
+
+        /* --- 6. BUTTONS --- */
+        .btn-native {
+            width: 100%;
+            padding: 15px;
+            border-radius: 50px;
+            border: none;
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            box-shadow: 0 10px 25px rgba(67, 97, 238, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s, background 0.2s, opacity 0.2s;
+            margin-top: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-native:active {
+            transform: scale(0.97);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn-native:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-native:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-back {
+            background: transparent;
+            color: var(--text-muted);
+            box-shadow: none;
+            border: 2px solid var(--border-color);
+            margin-top: 10px;
+        }
+
+        .btn-back:hover {
+            background: var(--bg-input);
+            color: var(--text-main);
+        }
+
+        /* --- 7. ALERT --- */
+        .alert-box {
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .alert-box.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error-color);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .alert-box.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .alert-box i {
+            font-size: 1.2rem;
+        }
+
+        /* --- 8. STEP CONTAINERS --- */
+        .step-container {
+            display: none;
+            animation: fadeSlideIn 0.4s ease;
+        }
+
+        .step-container.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* --- 9. LINKS & BOTTOM --- */
+        .bottom-link {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .bottom-link a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* --- 10. ANIMATIONS --- */
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* --- 11. SPINNER --- */
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* --- 12. THEME CORNER --- */
+        .theme-corner {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 10px;
+            z-index: 100;
+        }
+
+        /* --- 13. USER INFO CARD (Step 2) --- */
+        .user-info-card {
+            background: var(--bg-input);
+            border-radius: 14px;
+            padding: 15px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-info-card .avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .user-info-card .info {
+            flex: 1;
+        }
+
+        .user-info-card .name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .user-info-card .email {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+    </style>
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        })();
+    </script>
+</head>
+
+<body>
+
+    <!-- Theme Toggle -->
+    <div class="theme-corner" onclick="toggleTheme()">
+        <i class="bi bi-moon-stars-fill" id="theme-icon"></i>
+    </div>
+
+    <div class="auth-wrapper">
+        <!-- Header -->
+        <div class="d-flex flex-column align-items-center">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="brand-logo mb-0"
+                    style="background-image: url('/static/icons/icon-256.webp'); width: 45px; height: 45px; box-shadow: none;">
+                </div>
+                <div style="width: 1px; height: 25px; background: var(--border-color);"></div>
+                <img src="{{ url_for('static', filename='uploads/system/images/' ~ org_settings.org_logo) }}"
+                    alt="Logo {{ org_settings.org_name }}"
+                    style="width: 45px; height: 45px; object-fit: contain; border-radius: 10px;">
+            </div>
+            <h1 class="page-title" id="dynamicTitle" style="font-size: 1.8rem;">Buat Akun Baru</h1>
+
+            <!-- Org Name Badge -->
+            <div class="mb-4">
+                <span
+                    style="background: var(--bg-input); color: var(--text-muted); padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 500; display: inline-block;">
+                    {{ org_settings.org_name }}
+                </span>
+            </div>
+
+            <p class="page-subtitle" id="dynamicSubtitle">Masukkan data diri dan kode undangan yang Anda terima.</p>
+        </div>
+
+        <!-- Step Indicator -->
+        <div class="step-indicator">
+            <div class="step-dot active" id="stepDot1"></div>
+            <div class="step-line" id="stepLine"></div>
+            <div class="step-dot" id="stepDot2"></div>
+        </div>
+
+        <!-- Alert Container -->
+        <div id="alertContainer"></div>
+
+        <!-- Server-side error (if form submission fails) -->
+        {% if error %}
+        <div class="alert-box error">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <!-- FORM -->
+        <form id="registerForm" method="POST" action="{{ url_for('auth.daftar') }}">
+
+            <!-- ====== STEP 1: Identity & Invitation Code ====== -->
+            <div class="step-container active" id="step1">
+                <div class="input-group-native">
+                    <input type="text" name="full_name" id="fullNameInput" placeholder="Nama Lengkap" required>
+                    <i class="bi bi-person input-icon"></i>
+                </div>
+
+                <div class="input-group-native">
+                    <input type="email" name="email" id="emailInput" placeholder="Email Aktif" required>
+                    <i class="bi bi-envelope input-icon"></i>
+                </div>
+                <p class="input-hint"><i class="bi bi-info-circle"></i>Pastikan email valid untuk pemulihan akun.</p>
+
+                <div class="input-group-native">
+                    <input type="text" name="token" id="tokenInput" placeholder="Kode Undangan" required>
+                    <i class="bi bi-key input-icon"></i>
+                </div>
+
+                <button type="button" class="btn-native" id="btnContinue" onclick="validateStep1()">
+                    <span id="btnContinueText">Lanjutkan</span>
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+
+            <!-- ====== STEP 2: Create Username & Password ====== -->
+            <div class="step-container" id="step2">
+                <!-- User Info Preview -->
+                <div class="user-info-card" id="userInfoCard">
+                    <div class="avatar" id="avatarInitial">A</div>
+                    <div class="info">
+                        <div class="name" id="previewName">-</div>
+                        <div class="email" id="previewEmail">-</div>
+                    </div>
+                </div>
+
+                <div class="input-group-native">
+                    <input type="text" name="username" id="usernameInput" placeholder="Buat Username" minlength="3"
+                        required>
+                    <i class="bi bi-at input-icon"></i>
+                </div>
+                <p class="input-hint"><i class="bi bi-info-circle"></i>Minimal 3 karakter, tanpa spasi.</p>
+
+                <div class="input-group-native">
+                    <input type="password" name="password" id="passwordInput" placeholder="Buat Kata Sandi"
+                        minlength="6" required>
+                    <i class="bi bi-lock input-icon"></i>
+                    <i class="bi bi-eye-slash toggle-password" id="togglePassword"></i>
+                </div>
+                <p class="input-hint"><i class="bi bi-shield-check"></i>Minimal 6 karakter.</p>
+
+                <button type="submit" class="btn-native" id="btnRegister">
+                    <i class="bi bi-person-plus"></i>
+                    <span>Daftar Sekarang</span>
+                </button>
+
+                <button type="button" class="btn-native btn-back" onclick="goToStep1()">
+                    <i class="bi bi-arrow-left"></i>
+                    <span>Kembali</span>
+                </button>
+            </div>
+        </form>
+
+        <!-- Back to Login Link -->
+        <div class="bottom-link">
+            Sudah punya akun? <a href="{{ url_for('auth.login') }}">Masuk disini</a>
+        </div>
+    </div>
+
+    <script>
+        // ==================== STEP NAVIGATION ====================
+        const step1 = document.getElementById('step1');
+        const step2 = document.getElementById('step2');
+        const stepDot1 = document.getElementById('stepDot1');
+        const stepDot2 = document.getElementById('stepDot2');
+        const stepLine = document.getElementById('stepLine');
+        const dynamicTitle = document.getElementById('dynamicTitle');
+        const dynamicSubtitle = document.getElementById('dynamicSubtitle');
+        const alertContainer = document.getElementById('alertContainer');
+
+        // Form inputs
+        const fullNameInput = document.getElementById('fullNameInput');
+        const emailInput = document.getElementById('emailInput');
+        const tokenInput = document.getElementById('tokenInput');
+        const usernameInput = document.getElementById('usernameInput');
+
+        function showAlert(message, type = 'error') {
+            const icon = type === 'error' ? 'bi-exclamation-circle-fill' : 'bi-check-circle-fill';
+            alertContainer.innerHTML = `
+                <div class="alert-box ${type}">
+                    <i class="bi ${icon}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+        }
+
+        function clearAlert() {
+            alertContainer.innerHTML = '';
+        }
+
+        async function validateStep1() {
+            clearAlert();
+
+            const fullName = fullNameInput.value.trim();
+            const email = emailInput.value.trim();
+            const invitationCode = tokenInput.value.trim();
+
+            // Client-side basic validation
+            if (!fullName || fullName.length < 3) {
+                showAlert('Nama lengkap minimal 3 karakter.');
+                fullNameInput.focus();
+                return;
+            }
+
+            if (!email || !email.includes('@')) {
+                showAlert('Masukkan alamat email yang valid.');
+                emailInput.focus();
+                return;
+            }
+
+            if (!invitationCode) {
+                showAlert('Kode undangan wajib diisi.');
+                tokenInput.focus();
+                return;
+            }
+
+            // Show loading state
+            const btnContinue = document.getElementById('btnContinue');
+            const btnContinueText = document.getElementById('btnContinueText');
+            btnContinue.disabled = true;
+            btnContinueText.innerHTML = '<div class="spinner"></div>';
+
+            try {
+                const response = await fetch('/api/validate-invitation', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        full_name: fullName,
+                        email: email,
+                        invitation_code: invitationCode
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Success - go to step 2
+                    goToStep2(fullName, email);
+                } else {
+                    // Show error
+                    showAlert(data.message || 'Validasi gagal. Coba lagi.');
+                }
+            } catch (error) {
+                showAlert('Terjadi kesalahan jaringan. Coba lagi.');
+                console.error('Validation error:', error);
+            } finally {
+                // Reset button
+                btnContinue.disabled = false;
+                btnContinueText.innerHTML = 'Lanjutkan';
+            }
+        }
+
+        function goToStep2(fullName, email) {
+            clearAlert();
+
+            // Update step indicators
+            stepDot1.classList.remove('active');
+            stepDot1.classList.add('completed');
+            stepLine.classList.add('active');
+            stepDot2.classList.add('active');
+
+            // Update header text
+            dynamicTitle.textContent = 'Buat Akun Anda';
+            dynamicSubtitle.textContent = 'Terakhir, buat username dan password untuk login.';
+
+            // Update user info preview
+            document.getElementById('previewName').textContent = fullName;
+            document.getElementById('previewEmail').textContent = email;
+            document.getElementById('avatarInitial').textContent = fullName.charAt(0).toUpperCase();
+
+            // Switch visibility
+            step1.classList.remove('active');
+            step2.classList.add('active');
+
+            // Focus on username
+            setTimeout(() => usernameInput.focus(), 300);
+        }
+
+        function goToStep1() {
+            clearAlert();
+
+            // Reset step indicators
+            stepDot1.classList.add('active');
+            stepDot1.classList.remove('completed');
+            stepLine.classList.remove('active');
+            stepDot2.classList.remove('active');
+
+            // Reset header text
+            dynamicTitle.textContent = 'Buat Akun Baru';
+            dynamicSubtitle.textContent = 'Masukkan data diri dan kode undangan yang Anda terima.';
+
+            // Switch visibility
+            step2.classList.remove('active');
+            step1.classList.add('active');
+        }
+
+        // ==================== PASSWORD TOGGLE ====================
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('passwordInput');
+
+        if (togglePassword) {
+            togglePassword.addEventListener('click', function () {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                this.classList.toggle('bi-eye');
+                this.classList.toggle('bi-eye-slash');
+            });
+        }
+
+        // ==================== USERNAME SANITIZATION ====================
+        if (usernameInput) {
+            usernameInput.addEventListener('input', function () {
+                // Remove spaces and special chars, lowercase
+                this.value = this.value.toLowerCase().replace(/[^a-z0-9_]/g, '');
+            });
+        }
+
+        // ==================== THEME TOGGLE ====================
+        const html = document.documentElement;
+        const themeIcon = document.getElementById('theme-icon');
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        html.setAttribute('data-theme', savedTheme);
+        updateIcon(savedTheme);
+
+        function toggleTheme() {
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateIcon(newTheme);
+        }
+
+        function updateIcon(theme) {
+            if (theme === 'dark') {
+                themeIcon.classList.remove('bi-moon-stars-fill');
+                themeIcon.classList.add('bi-sun-fill');
+            } else {
+                themeIcon.classList.remove('bi-sun-fill');
+                themeIcon.classList.add('bi-moon-stars-fill');
+            }
+        }
+    </script>
+</body>
+
+</html>

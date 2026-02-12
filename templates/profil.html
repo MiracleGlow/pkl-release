@@ -1,0 +1,149 @@
+<!-- profil.html -->
+
+<!-- Ganti seluruh isi file dengan kode di bawah ini -->
+
+{% extends 'base.html' %}
+
+{% block page_title %}Profil Saya{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profil.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="profile-page-wrapper fade-in">
+    
+    <!-- Area Cover Image -->
+    <div class="profile-cover-wrapper">
+        <div class="profile-cover-img"></div>
+        <div class="profile-cover-overlay"></div>
+    </div>
+
+    <!-- Konten Utama (Kartu Profil & Form) -->
+    <div class="container-fluid profile-content-layer">
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show mb-3" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="row g-4">
+            
+            <!-- KOLOM KIRI: Kartu Identitas -->
+            <div class="col-lg-4 col-md-5">
+                <div class="card-native profile-card-left h-100">
+                    <div class="card-body text-center p-0">
+                        <div class="avatar-container">
+                            <div class="avatar-ring">
+                                <!-- Tampilkan avatar dari DB, jika kosong pakai default -->
+                                <img src="{{ user.avatar or 'https://ui-avatars.com/api/?background=FDB5CE&name=' + user.username }}" 
+                                     alt="Foto Profil" 
+                                     class="profile-img" 
+                                     id="avatarPreview">
+                            </div>
+                            <!-- label ini akan trigger input file di bawah form -->
+                            <label for="avatarUpload" class="btn-edit-avatar d-none" title="Ganti Foto">
+                                <i class="bi bi-camera-fill"></i>
+                            </label>
+                        </div>
+
+                        <!-- Nama & Jabatan -->
+                        <div class="mt-4">
+                            <h3 class="profile-name">{{ user.full_name or user.username }}</h3>
+                            <p class="profile-role">{{ user.role | title }}</p>
+                            <div class="badge bg-soft-blue mb-4">@{{ user.username }}</div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-center gap-2 mb-4">
+                            <button class="btn btn-primary btn-sm px-4 rounded-pill" id="btnEditProfile">
+                                Edit Profil
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm btn-icon rounded-circle">
+                                <i class="bi bi-share-fill"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KOLOM KANAN: Form Informasi -->
+            <div class="col-lg-8 col-md-7">
+                <div class="card-native h-100">
+                    <div class="card-header-clean d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold m-0"><i class="bi bi-person-lines-fill me-2 text-primary"></i>Detail Informasi</h5>
+                        <div id="saveAction" class="d-none fade-in-fast">
+                            <button type="button" class="btn btn-light btn-sm me-1 text-danger" id="btnCancelEdit">Batal</button>
+                            <button type="submit" form="profileForm" class="btn btn-primary btn-sm">Simpan Perubahan</button>
+                        </div>
+                    </div>
+
+                    <!-- PENTING: method, enctype, dan name pada input -->
+                    <form id="profileForm" method="POST" enctype="multipart/form-data">
+                        <!-- Input file tersembunyi untuk avatar -->
+                        <input type="file" id="avatarUpload" name="avatar" hidden accept="image/*">
+
+                        <div class="row g-3">
+                            <!-- Nama Lengkap -->
+                            <div class="col-12 col-md-6">
+                                <div class="form-group-custom">
+                                    <label>Nama Lengkap</label>
+                                    <input type="text" name="full_name" class="form-control-plaintext" value="{{ user.full_name or '' }}" readonly>
+                                    <i class="bi bi-person icon-trailing"></i>
+                                </div>
+                            </div>
+
+                            <!-- Role (tidak bisa diedit) -->
+                            <div class="col-12 col-md-6">
+                                <div class="form-group-custom">
+                                    <label>Jabatan</label>
+                                    <input type="text" class="form-control-plaintext" value="{{ user.role | title }}" readonly>
+                                    <i class="bi bi-briefcase icon-trailing"></i>
+                                </div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="col-12 col-md-6">
+                                <div class="form-group-custom">
+                                    <label>Email</label>
+                                    <input type="email" name="email" class="form-control-plaintext" value="{{ user.email or '' }}" readonly>
+                                    <i class="bi bi-envelope icon-trailing"></i>
+                                </div>
+                            </div>
+
+                            <!-- Phone -->
+                            <div class="col-12 col-md-6">
+                                <div class="form-group-custom">
+                                    <label>Telepon</label>
+                                    <input type="tel" name="phone" class="form-control-plaintext" value="{{ user.phone or '' }}" readonly>
+                                    <i class="bi bi-whatsapp icon-trailing"></i>
+                                </div>
+                            </div>
+
+                            <!-- Bio -->
+                            <div class="col-12">
+                                <div class="form-group-custom">
+                                    <label>Bio Singkat</label>
+                                    <textarea name="bio" class="form-control-plaintext" rows="3" readonly>{{ user.bio or '' }}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/profil.js') }}"></script>
+{% endblock %}

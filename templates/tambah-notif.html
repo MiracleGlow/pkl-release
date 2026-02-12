@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tambah-notif.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row">
+
+        <!-- KOLOM KIRI: FORM EDITOR -->
+        <div class="col-lg-8 mx-auto">
+            <div class="card-native h-100 position-relative">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="icon-circle-sm bg-soft-blue mb-0">
+                            <i class="bi bi-pencil-square"></i>
+                        </div>
+                        <div>
+                            {% set cat = request.args.get('category', 'pengumuman') %}
+                            {% if cat == 'undangan' %}
+                            <h2 class="h5 fw-bold m-0 text-main">Buat Undangan</h2>
+                            <p class="small text-muted m-0 d-none d-sm-block">Undang anggota ke acara atau pertemuan</p>
+                            {% elif cat == 'peringatan' %}
+                            <h2 class="h5 fw-bold m-0 text-main">Kirim Peringatan</h2>
+                            <p class="small text-muted m-0 d-none d-sm-block">Berikan peringatan atau teguran</p>
+                            {% else %}
+                            <h2 class="h5 fw-bold m-0 text-main">Buat Pengumuman</h2>
+                            <p class="small text-muted m-0 d-none d-sm-block">Kirim informasi umum ke anggota</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="draft-status-container">
+                        <div class="draft-indicator" id="draftIndicator">
+                            <i class="bi bi-cloud-check"></i>
+                            <span class="draft-text">Draft tersimpan</span>
+                            <span class="draft-time" id="draftTime"></span>
+                        </div>
+                        <button type="button" class="clear-draft-btn" id="clearDraftBtn" title="Hapus draft">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                        <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill shadow-sm">Draft</span>
+                    </div>
+                </div>
+
+                <!-- Progress Indicator -->
+                <div class="form-progress mb-4" id="formProgress">
+                    <div class="progress-steps">
+                        <div class="progress-step active" data-step="1">
+                            <div class="step-circle">1</div>
+                            <span class="step-label">Target</span>
+                        </div>
+                        <div class="progress-line"></div>
+                        <div class="progress-step" data-step="2">
+                            <div class="step-circle">2</div>
+                            <span class="step-label">Detail</span>
+                        </div>
+                        <div class="progress-line"></div>
+                        <div class="progress-step" data-step="3">
+                            <div class="step-circle">3</div>
+                            <span class="step-label">Konten</span>
+                        </div>
+                    </div>
+                </div>
+
+
+                <form id="announcementForm" method="POST" action="{{ url_for('notifications.tambahnotif') }}">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6" style="display: none;">
+                            <label class="form-label text-muted small fw-bold">Jenis Notifikasi</label>
+                            <!-- Ganti Select dengan Hidden Input agar tidak bisa dipilih ulang -->
+                            <input type="hidden" name="category" value="{{ cat }}">
+                        </div>
+
+                        <!-- Multi-Select Searchable Dropdown -->
+                        <div class="col-12">
+                            <label class="form-label text-muted small fw-bold">Target Audiens</label>
+                            <div class="custom-select-wrapper" id="audienceWrapper">
+                                <div class="multi-select-container form-custom" id="multiSelectContainer">
+                                    <input type="text" id="audienceSearch" placeholder="Cari user, tim, atau role..."
+                                        autocomplete="off">
+                                </div>
+
+                                <!-- Container Options dengan Scroll -->
+                                <div class="custom-options" id="audienceOptions">
+                                    {% for option in audience_options %}
+                                    <div class="option-item" data-value="{{ option.value }}">
+                                        <!-- Tampilkan label dengan aman -->
+                                        <span>{{ option.label }}</span>
+                                        <i class="bi bi-check-lg check-icon"></i>
+                                    </div>
+                                    {% endfor %}
+
+                                    {% if not audience_options %}
+                                    <div class="no-results">Tidak ada target tersedia</div>
+                                    {% endif %}
+                                </div>
+                                <input type="hidden" name="target_audiens" id="selectedAudienceValue" required>
+                                <div class="validation-message" id="audienceError">
+                                    <i class="bi bi-exclamation-circle-fill"></i>
+                                    <span>Mohon pilih minimal satu target audiens</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold" id="titleLabel">
+                            {% if cat == 'undangan' %}Judul Undangan
+                            {% elif cat == 'peringatan' %}Judul Peringatan
+                            {% else %}Judul Pengumuman{% endif %}
+                        </label>
+                        <input type="text" name="title" class="form-custom" id="titleInput"
+                            placeholder="{% if cat == 'undangan' %}Contoh: Rapat Koordinasi Bulanan{% elif cat == 'peringatan' %}Contoh: Peringatan Keterlambatan{% else %}Contoh: Jadwal Rapat Evaluasi{% endif %}"
+                            required autocomplete="off">
+                        <div class="validation-message" id="titleError">
+                            <i class="bi bi-exclamation-circle-fill"></i>
+                            <span>Judul tidak boleh kosong</span>
+                        </div>
+                    </div>
+
+                    <!-- EVENT TIME (Khusus Undangan) - Moved Up -->
+                    <!-- SECTION KHUSUS UNDANGAN -->
+                    <div id="invitationFields" style="display: none;">
+
+                        <!-- Keperluan (Manual Input) -->
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-bold">Keperluan / Agenda</label>
+                            <input type="text" name="purpose" class="form-custom"
+                                placeholder="Contoh: Pembahasan Anggaran Tahunan" autocomplete="off">
+                        </div>
+
+                        <!-- Waktu Acara & Lokasi (Row) -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label text-muted small fw-bold">Waktu Acara</label>
+                                <input type="datetime-local" name="event_time" class="form-custom" id="eventTimeInput">
+                                <div class="validation-message" id="eventTimeError">
+                                    <i class="bi bi-exclamation-circle-fill"></i>
+                                    <span>Waktu acara wajib diisi untuk undangan</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-muted small fw-bold">Lokasi</label>
+                                <input type="text" name="location" class="form-custom"
+                                    placeholder="Contoh: Ruang Rapat Utama / Google Meet" autocomplete="off">
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- INLINE SETTINGS (For Undangan) -->
+                    <div class="inline-settings" id="settingsSection">
+                        <!-- SETTINGS FOR UNDANGAN -->
+                        <div id="undanganSettings" style="display: none;">
+                            <!-- Single Toggle for Default/Custom -->
+                            <div class="setting-toggle-row">
+                                <div class="setting-toggle-header">
+                                    <div class="setting-toggle-info">
+                                        <div class="setting-toggle-title">
+                                            <i class="bi bi-sliders"></i>
+                                            <span>Kustomisasi Batas Waktu</span>
+                                        </div>
+                                        <div class="setting-toggle-desc" id="deadlineSettingPreview">
+                                            Respon: sampai acara · Konfirmasi: 24 jam setelah
+                                        </div>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="useCustomDeadline">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+
+                                <!-- Custom Inputs (hidden by default) -->
+                                <div class="setting-custom-inputs" id="customDeadlineInputs" style="display: none;">
+                                    <!-- Batas Respon -->
+                                    <div class="custom-setting-item">
+                                        <label class="custom-setting-label">
+                                            <i class="bi bi-clock"></i> Batas Respon
+                                            <i class="bi bi-info-circle info-tooltip" data-bs-toggle="tooltip"
+                                                data-bs-placement="top"
+                                                title="Waktu terakhir penerima dapat memberikan respon (hadir/tidak hadir). Setelah batas ini, tombol respon akan dinonaktifkan."></i>
+                                        </label>
+                                        <div class="custom-input-group">
+                                            <input type="number" id="responseLimitHours" value="1" min="1" max="168"
+                                                class="setting-number-input">
+                                            <span class="input-suffix">jam sebelum acara</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Batas Konfirmasi -->
+                                    <div class="custom-setting-item">
+                                        <label class="custom-setting-label">
+                                            <i class="bi bi-check2-square"></i> Batas Konfirmasi
+                                            <i class="bi bi-info-circle info-tooltip" data-bs-toggle="tooltip"
+                                                data-bs-placement="top"
+                                                title="Waktu terakhir admin dapat memverifikasi kehadiran peserta. Berguna untuk rekap absensi setelah acara selesai."></i>
+                                        </label>
+                                        <div class="custom-input-group">
+                                            <input type="number" id="verifyLimitHours" value="24" min="1" max="168"
+                                                class="setting-number-input">
+                                            <span class="input-suffix">jam setelah acara</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hidden Real Inputs -->
+                    <input type="hidden" name="deadline" id="realDeadline">
+                    <input type="hidden" name="confirmation_deadline" id="realConfirmDeadline">
+
+                    <!-- Editor -->
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Isi Pesan</label>
+                        <div class="editor-wrapper">
+                            <div class="editor-toolbar">
+                                <button type="button" class="editor-btn" data-cmd="bold" onclick="formatDoc('bold')"><i
+                                        class="bi bi-type-bold"></i></button>
+                                <button type="button" class="editor-btn" data-cmd="italic"
+                                    onclick="formatDoc('italic')"><i class="bi bi-type-italic"></i></button>
+                                <button type="button" class="editor-btn" data-cmd="insertUnorderedList"
+                                    onclick="formatDoc('insertUnorderedList')"><i class="bi bi-list-ul"></i></button>
+                                <div class="editor-divider"></div>
+                                <button type="button" class="editor-btn" onclick="addLink()"><i
+                                        class="bi bi-link-45deg"></i></button>
+                                <button type="button" class="editor-btn" onclick="triggerImageUpload()"><i
+                                        class="bi bi-image"></i></button>
+                                <input type="file" id="imageInput" accept="image/*" style="display: none;"
+                                    onchange="handleImageUpload(this)">
+                                <div class="editor-divider"></div>
+                                <!-- Template Buttons -->
+                                <div class="template-dropdown-wrapper">
+                                    <button type="button" class="editor-btn template-btn" id="loadTemplateBtn"
+                                        title="Muat Template" onclick="toggleTemplateDropdown()">
+                                        <i class="bi bi-file-earmark-text"></i>
+                                        <i class="bi bi-caret-down-fill template-caret"></i>
+                                    </button>
+                                    <div class="template-dropdown" id="templateDropdown">
+                                        <div class="template-dropdown-header">
+                                            <span>Template Tersimpan</span>
+                                            <button type="button" class="template-refresh-btn" onclick="loadTemplates()"
+                                                title="Refresh">
+                                                <i class="bi bi-arrow-clockwise"></i>
+                                            </button>
+                                        </div>
+                                        <div class="template-list" id="templateList">
+                                            <div class="template-empty">Belum ada template</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="editor-btn" id="saveTemplateBtn"
+                                    onclick="showSaveTemplateModal()" title="Simpan sebagai Template">
+                                    <i class="bi bi-bookmark-plus"></i>
+                                </button>
+                                <div class="editor-divider"></div>
+                                <button type="button" class="editor-btn ai-generate-btn" id="aiGenerateBtn"
+                                    onclick="generateWithAI()" title="Generate dengan AI">
+                                    <i class="bi bi-stars"></i>
+                                    <span class="ai-btn-text">AI</span>
+                                </button>
+                            </div>
+                            <div id="editor" class="editor-content" contenteditable="true" spellcheck="false"
+                                placeholder="Tulis detail notifikasi..."></div>
+                            <input type="hidden" name="content" id="hiddenContent">
+                        </div>
+                        <div class="validation-message" id="contentError">
+                            <i class="bi bi-exclamation-circle-fill"></i>
+                            <span>Isi pesan notifikasi tidak boleh kosong</span>
+                        </div>
+                    </div>
+
+                    <div class="action-footer">
+                        <a href="{{ url_for('notifications.notif') }}" class="btn btn-custom btn-outline-custom"
+                            aria-label="Batal">
+                            <span class="d-none d-lg-inline">Batal</span>
+                        </a>
+                        <button type="submit" class="btn btn-custom btn-primary-custom ps-4 pe-4"
+                            onclick="prepareSubmit(event)">
+                            <span>Kirim Notifikasi</span> <i class="bi bi-send-fill ms-2"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer">
+    <div class="toast-notification" id="toastNotification">
+        <i class="bi bi-check-circle-fill"></i>
+        <span class="toast-message"></span>
+    </div>
+</div>
+
+<!-- Save Template Modal -->
+<div class="modal fade" id="saveTemplateModal" tabindex="-1" aria-labelledby="saveTemplateModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="saveTemplateModalLabel">
+                    <i class="bi bi-bookmark-plus me-2"></i>Simpan sebagai Template
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="templateNameInput" class="form-label fw-bold">Nama Template</label>
+                    <input type="text" class="form-control" id="templateNameInput"
+                        placeholder="Contoh: Template Undangan Rapat" maxlength="100" required>
+                    <div class="form-text">Nama yang mudah diingat untuk template ini</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-primary" onclick="saveTemplate()">
+                    <i class="bi bi-check-lg me-1"></i>Simpan Template
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const audienceMap = {};
+    {% for option in audience_options %}
+    audienceMap["{{ option.value }}"] = "{{ option.label }}";
+    {% endfor %}
+</script>
+<script src="{{ url_for('static', filename='js/tambah-notif.js') }}"></script>
+{% endblock %}

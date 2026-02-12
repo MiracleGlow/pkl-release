@@ -1,0 +1,1120 @@
+/* --- 1. CONFIGURATION & THEME --- */
+:root {
+    --primary-color: #4361ee;
+    --primary-light: rgba(67, 97, 238, 0.15);
+    --bg-body: #f8f9fa;
+    --bg-card: #ffffff;
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
+    --border-color: #f3f4f6;
+    --nav-bg: rgba(255, 255, 255, 0.98);
+    --header-bg: rgba(255, 255, 255, 0.90);
+    --dropdown-bg: #ffffff;
+    --shadow-soft: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
+    --shadow-nav: 0 -5px 20px rgba(0, 0, 0, 0.03);
+    --radius-xl: 28px;
+    --radius-md: 16px;
+    --safe-area-bottom: env(safe-area-inset-bottom, 20px);
+    --sidebar-width: 90px;
+}
+
+[data-theme="dark"] {
+    --primary-color: #6380ff;
+    --primary-light: rgba(99, 128, 255, 0.2);
+    --bg-body: #111827;
+    --bg-card: #1f2937;
+    --text-main: #f9fafb;
+    --text-muted: #9ca3af;
+    --border-color: #374151;
+    --nav-bg: rgba(31, 41, 55, 0.98);
+    --header-bg: rgba(31, 41, 55, 0.90);
+    --dropdown-bg: #1f2937;
+    --shadow-soft: 0 10px 40px -10px rgba(0, 0, 0, 0.3);
+    --shadow-nav: 0 -5px 20px rgba(0, 0, 0, 0.2);
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    margin: 0;
+    padding-bottom: calc(80px + var(--safe-area-bottom));
+    transition: background-color 0.3s, color 0.3s, padding-left 0.3s ease;
+}
+
+.text-main {
+    color: var(--text-main) !important;
+}
+
+.text-muted {
+    color: var(--text-muted) !important;
+}
+
+/* --- 2. HEADER & TOP BAR --- */
+.app-header {
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    background: var(--header-bg);
+
+    /* default: no blur */
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+
+    transition: width 0.3s ease, left 0.3s ease;
+}
+
+.welcome-text h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.5px;
+    color: var(--text-main);
+}
+
+.welcome-text p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.profile-trigger {
+    position: relative;
+    padding: 3px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    transition: transform 0.2s, border-color 0.2s;
+    cursor: pointer;
+    display: block;
+}
+
+.profile-trigger:active,
+.profile-trigger.show {
+    transform: scale(0.95);
+    border-color: var(--primary-color);
+}
+
+.profile-trigger img {
+    border-radius: 50%;
+    display: block;
+}
+
+/* --- 3. CUSTOM DROPDOWN --- */
+.custom-dropdown {
+    border: none;
+    background: var(--dropdown-bg);
+    border-radius: 24px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    padding: 10px;
+    min-width: 240px;
+    margin-top: 10px !important;
+    animation: opacityUp 0.2s ease-out;
+}
+
+.custom-dropdown .dropdown-item {
+    color: var(--text-main);
+    padding: 12px 15px;
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.2s;
+}
+
+.custom-dropdown .dropdown-item:hover,
+.custom-dropdown .dropdown-item:focus {
+    background-color: var(--primary-light);
+    color: var(--primary-color);
+}
+
+.custom-dropdown .dropdown-divider {
+    border-top: 1px solid var(--border-color);
+    margin: 8px 0;
+}
+
+.user-info-header {
+    padding: 10px 15px 15px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 5px;
+    color: var(--text-main);
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    margin-left: auto;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 34px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="dark"] .slider {
+    background-color: #4b5563;
+}
+
+input:checked+.slider {
+    background-color: var(--primary-color);
+}
+
+input:checked+.slider:before {
+    transform: translateX(20px);
+}
+
+@keyframes opacityUp {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* --- 4. CARDS & LAYOUT --- */
+.content-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+.card-native {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+
+    /* NO border */
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+
+    transition:
+        box-shadow 0.15s ease-out,
+        background-color 0.15s ease-out;
+}
+
+.card-native:active {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+.icon-box {
+    width: 45px;
+    height: 45px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    margin-bottom: 12px;
+}
+
+.bg-soft-blue {
+    background: var(--primary-light);
+    color: var(--primary-color);
+}
+
+.bg-soft-green {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+}
+
+.bg-soft-orange {
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+}
+
+.bg-soft-red {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+}
+
+/* --- 5. BOTTOM NAVIGATION (MOBILE FIRST) --- */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+
+    background: var(--nav-bg);
+    /* sudah sempurna */
+    border-top: 1px solid var(--border-color);
+    box-shadow: var(--shadow-nav);
+
+    z-index: 900;
+
+    padding-bottom: var(--safe-area-bottom);
+
+    /* hindari transition: all */
+    transition: transform 0.3s ease, opacity 0.2s ease;
+}
+
+
+.nav-container {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    height: 70px;
+    max-width: 600px;
+    margin: 0 auto;
+    transition: all 0.3s ease;
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-weight: 500;
+    width: 70px;
+    height: 100%;
+    position: relative;
+    transition: color 0.3s;
+}
+
+.nav-item i {
+    font-size: 1.35rem;
+    margin-bottom: 4px;
+    transition: transform 0.3s;
+}
+
+.nav-item.active {
+    color: var(--primary-color);
+}
+
+.nav-item.active i {
+    transform: translateY(-2px);
+}
+
+.nav-item::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    width: 45px;
+    height: 32px;
+    background: var(--primary-light);
+    border-radius: 20px;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.3s ease;
+    z-index: -1;
+}
+
+.nav-item.active::before {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* Nav Badge */
+.nav-badge {
+    position: absolute;
+    top: 6px;
+    right: 10px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+    color: #fff;
+    background: #ef4444;
+    border-radius: 10px;
+    z-index: 2;
+}
+
+.nav-item.fab-btn {
+    transform: translateY(-20px);
+}
+
+.nav-item.fab-btn div {
+    width: 50px;
+    height: 50px;
+    background: var(--primary-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(67, 97, 238, 0.4);
+    color: white;
+    transition: transform 0.2s;
+}
+
+.nav-item.fab-btn:active div {
+    transform: scale(0.9);
+}
+
+.nav-item.fab-btn i {
+    font-size: 1.5rem;
+    margin: 0;
+    color: white;
+}
+
+/* Helper Classes */
+.section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text-main);
+}
+
+.table-custom tr td {
+    background: transparent;
+    color: var(--text-main);
+    border-bottom: 1px solid var(--border-color);
+    padding: 16px 10px;
+    font-size: 0.9rem;
+}
+
+.table-custom tr:last-child td {
+    border-bottom: none;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* --- NEW FAB GRID SYSTEM --- */
+
+/* Warna Tambahan */
+.bg-soft-purple {
+    background: rgba(139, 92, 246, 0.15);
+    color: #8b5cf6;
+}
+
+.bg-soft-cyan {
+    background: rgba(6, 182, 212, 0.15);
+    color: #06b6d4;
+}
+
+.ls-1 {
+    letter-spacing: 1px;
+}
+
+/* 1. Overlay (Background Redup) */
+.fab-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: none;
+    z-index: 890;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.fab-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.fab-panel {
+    /* Positioning */
+    position: fixed;
+    left: 50%;
+    bottom: calc(90px + var(--safe-area-bottom));
+    z-index: 895;
+
+    /* Box Model */
+    display: block;
+    /* Implisit, tapi baik untuk kejelasan */
+    width: 90%;
+    max-width: 360px;
+    padding: 24px;
+
+    /* Visual */
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 28px;
+    box-shadow: 0 20px 60px -10px rgba(0, 0, 0, 0.15);
+
+    /* Animation & State */
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 20px) scale(0.95);
+    transition: opacity 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+        transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+        visibility 0.3s ease;
+}
+
+.fab-panel.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0) scale(1);
+}
+
+/* 3. Grid Layout (Mobile First) */
+.fab-header {
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+    text-align: center;
+}
+
+.fab-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    row-gap: 20px;
+}
+
+/* 4. Grid Items (Mobile First) */
+.grid-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: var(--text-main);
+    transition: transform 0.2s ease;
+}
+
+.grid-item:active {
+    transform: scale(0.9);
+}
+
+.icon-box-grid {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 55px;
+    height: 55px;
+    margin-bottom: 8px;
+    border-radius: 18px;
+    /* Squircle shape */
+    font-size: 1.5rem;
+    transition: all 0.2s ease;
+}
+
+.grid-item:hover .icon-box-grid {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.grid-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.2;
+    transition: color 0.2s ease;
+}
+
+.grid-item:hover .grid-label {
+    color: var(--primary-color);
+}
+
+/* 5. Animasi Tombol FAB Utama */
+.nav-item.fab-btn .fab-icon-wrapper {
+    transition: transform 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.nav-item.fab-btn.active-fab .fab-icon-wrapper {
+    transform: rotate(135deg);
+    background: #EA2264;
+    box-shadow: 0 8px 20px rgba(234, 34, 100, 0.4);
+}
+
+/* =====================================================
+   MOBILE SPEED DIAL FAB
+   ===================================================== */
+
+.mobile-fab-container {
+    display: block;
+}
+
+/* Tombol Utama */
+.mobile-fab-main {
+    position: fixed;
+    right: 20px;
+    bottom: calc(85px + var(--safe-area-bottom));
+    z-index: 901;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: none;
+    background: var(--primary-color);
+    color: #fff;
+    font-size: 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 20px rgba(67, 97, 238, 0.45);
+    cursor: pointer;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.mobile-fab-main:active {
+    transform: scale(0.92);
+}
+
+.mobile-fab-main i {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    line-height: 1;
+}
+
+/* Saat FAB aktif (open) */
+.mobile-fab-container.open .mobile-fab-main {
+    background: #EA2264;
+    box-shadow: 0 6px 20px rgba(234, 34, 100, 0.45);
+}
+
+.mobile-fab-container.open .mobile-fab-main i {
+    transform: rotate(135deg);
+}
+
+/* Overlay */
+.mobile-fab-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 899;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.mobile-fab-container.open .mobile-fab-overlay {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Speed Dial Container */
+.mobile-fab-actions {
+    position: fixed;
+    right: 20px;
+    bottom: calc(150px + var(--safe-area-bottom));
+    z-index: 902;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: flex-end;
+}
+
+/* Speed Dial Item */
+.speed-dial-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    transform: scale(0.4) translateY(20px);
+    transition: opacity 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+        transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mobile-fab-container.open .speed-dial-item {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+}
+
+/* Speed Dial Button */
+.speed-dial-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.speed-dial-btn:active {
+    transform: scale(0.9);
+}
+
+/* Speed Dial Label */
+.speed-dial-label {
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 10px;
+    white-space: nowrap;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--border-color);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(10px);
+    transition: opacity 0.2s ease 0.05s, transform 0.2s ease 0.05s;
+}
+
+.mobile-fab-container.open .speed-dial-label {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* --- 6. DESKTOP ADJUSTMENTS (lg breakpoint and up) --- */
+@media (min-width: 992px) {
+
+    /* Sembunyikan Mobile FAB di Desktop */
+    .mobile-fab-container {
+        display: none !important;
+    }
+
+    /* --- Penyesuaian Layout Utama --- */
+    body {
+        padding-bottom: 0;
+        padding-left: var(--sidebar-width);
+    }
+
+    body.no-nav {
+        padding-left: 0 !important;
+    }
+
+
+    .content-wrapper {
+        padding: 0 24px;
+    }
+
+    .app-header {
+        width: 100%;
+        left: var(--sidebar-width);
+        background: transparent;
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+    }
+
+    body.no-nav .app-header {
+        width: 100%;
+        left: 0;
+    }
+
+
+    .bottom-nav {
+        left: 0;
+        top: 0;
+        width: var(--sidebar-width);
+        height: 100vh;
+        border-top: none;
+        border-right: 1px solid var(--border-color);
+        box-shadow: none;
+        padding: 20px 0;
+        display: flex;
+        align-items: center;
+    }
+
+    .nav-container {
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: center;
+        height: 100%;
+        max-width: 100%;
+        gap: 15px;
+    }
+
+    .nav-item {
+        width: 100%;
+        height: auto;
+        padding: 12px 8px;
+    }
+
+    .nav-item.active i {
+        transform: none;
+    }
+
+    .nav-item.active::before {
+        left: 0;
+        top: 10px;
+        bottom: 10px;
+        width: 4px;
+        height: auto;
+        transform: scale(1);
+        opacity: 1;
+        background: var(--primary-color);
+        border-radius: 0 5px 5px 0;
+    }
+
+    .nav-item.fab-btn {
+        transform: none;
+        order: -1;
+        margin-bottom: 20px;
+    }
+
+    .nav-item.fab-btn div {
+        width: 50px;
+        height: 50px;
+    }
+
+    /* --- Penyesuaian FAB Panel untuk Desktop --- */
+    .fab-panel {
+        left: 100px;
+        top: 25px;
+        /* Diubah dari 'bottom' ke 'top' */
+        bottom: auto;
+        /* Memastikan 'bottom' tidak aktif */
+        width: 280px;
+        /* Dibuat sedikit lebih lebar */
+        max-width: none;
+        padding: 20px;
+        transform: translate(-20px, 0) scale(0.95);
+        transform-origin: top left;
+        /* Mengubah asal animasi */
+    }
+
+    .fab-panel.show {
+        transform: translate(0, 0) scale(1);
+    }
+
+    .fab-header {
+        text-align: left;
+        padding-left: 10px;
+    }
+
+    .fab-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .fab-overlay {
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(8px);
+    }
+
+    .grid-item {
+        flex-direction: row;
+        justify-content: flex-start;
+        padding: 8px;
+        border-radius: 12px;
+        transition: background-color 0.2s ease;
+    }
+
+    .grid-item:hover {
+        background-color: var(--primary-light);
+    }
+
+
+    .icon-box-grid {
+        width: 40px;
+        height: 40px;
+        font-size: 1.1rem;
+        margin-bottom: 0;
+        margin-right: 15px;
+        background: rgba(0, 0, 0, 0.03);
+        /* Latar belakang netral */
+    }
+
+    .grid-item:hover .icon-box-grid {
+        transform: none;
+        box-shadow: none;
+        background: transparent;
+    }
+
+    .grid-label {
+        font-size: 0.9rem;
+        text-align: left;
+        font-weight: 600;
+    }
+
+    .fab-panel::before {
+        content: '';
+        position: absolute;
+        left: -8px;
+        top: 20px;
+        /* Menyesuaikan posisi panah ke atas */
+        width: 16px;
+        height: 16px;
+        background: var(--bg-card);
+        transform: rotate(45deg);
+        border-left: 1px solid var(--border-color);
+        border-bottom: 1px solid var(--border-color);
+    }
+}
+
+/* =====================================================
+   PAGE HEADER (NON-HOME)
+   ===================================================== */
+
+.page-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+
+    /* Kunci layout flex */
+    flex-grow: 1;
+    min-width: 0;
+    /* Wajib agar ellipsis bekerja */
+}
+
+.back-button {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: var(--primary-light);
+    color: var(--primary-color);
+    text-decoration: none;
+    font-size: 1.2rem;
+
+    transition: background-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.back-button:active {
+    transform: scale(0.92);
+}
+
+.page-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+
+    /* Aman untuk judul panjang */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
+/* =====================================================
+   APP HEADER (GLOBAL FIX)
+   ===================================================== */
+
+.app-header {
+    /* properti lama tetap */
+    gap: 16px;
+    /* jarak aman antar elemen */
+}
+
+
+/* =====================================================
+   FULLSCREEN MODE
+   ===================================================== */
+
+.body-fullscreen {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+
+    padding-bottom: 0 !important;
+    /* matikan padding nav */
+    overflow: hidden;
+    /* Prevent double scrollbar */
+}
+
+
+.content-wrapper-fullscreen {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+
+    padding: 0;
+    max-width: none;
+    overflow-y: auto;
+}
+
+/* --- LOADING OVERLAY --- */
+#loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-body);
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+#loading-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 5px solid var(--primary-light);
+    border-top: 5px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* =====================================================
+   DASHBOARD CARDS & ACTIONS
+   ===================================================== */
+
+/* Pill-style action buttons (e.g., "Kelola Kas", "Kalender") */
+.btn-pill-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-main);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.btn-pill-action:hover {
+    background: var(--primary-light);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+/* Subtle badges for agenda/team tags */
+.badge-subtle {
+    display: inline-block;
+    padding: 3px 8px;
+    font-size: 0.68rem;
+    font-weight: 500;
+    border-radius: 6px;
+    line-height: 1.3;
+}
+
+.badge-subtle.badge-primary {
+    background: var(--primary-light);
+    color: var(--primary-color);
+}
+
+.badge-subtle.badge-secondary {
+    background: rgba(100, 116, 139, 0.12);
+    color: #64748b;
+}
+
+[data-theme="dark"] .badge-subtle.badge-secondary {
+    background: rgba(148, 163, 184, 0.15);
+    color: #94a3b8;
+}
+
+/* Agenda time block and divider */
+.agenda-time-block {
+    min-width: 50px;
+}
+
+.agenda-divider {
+    width: 3px;
+    height: 36px;
+    background: linear-gradient(180deg, var(--primary-color), rgba(67, 97, 238, 0.2));
+    border-radius: 2px;
+    margin: 0 4px;
+}
+
+/* Dashboard card hover effects */
+.dashboard-notif-card,
+.dashboard-agenda-card,
+.dashboard-bill-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dashboard-notif-card:hover,
+.dashboard-agenda-card:hover,
+.dashboard-bill-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="dark"] .dashboard-notif-card:hover,
+[data-theme="dark"] .dashboard-agenda-card:hover,
+[data-theme="dark"] .dashboard-bill-card:hover {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+/* Utility: min-width-0 for flex children with text overflow */
+.min-width-0 {
+    min-width: 0;
+}

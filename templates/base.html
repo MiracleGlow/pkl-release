@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>{{ page_title }} | OZIFY</title>
+
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='icons/favicon.ico') }}">
+
+    <!-- CSS -->
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap-icon/bootstrap-icons.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    {% block extra_css %}{% endblock %}
+
+    <!-- PWA & Meta -->
+    <meta name="theme-color" content="#4361ee" />
+    {% if not is_debug %}
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    {% endif %}
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        })();
+    </script>
+</head>
+
+<body
+    class="{% if fullscreen_mode %}body-fullscreen{% endif %} {% if not (show_nav is not defined or show_nav) %}no-nav{% endif %} {% if not (show_header is not defined or show_header) %}no-header{% endif %}">
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- BAGIAN 1: HEADER YANG BISA DI-RENDER SECARA KONDISIONAL -->
+    {% if show_header is not defined or show_header %}
+    <header class="app-header">
+
+        <!-- JIKA DI HOMEPAGE, TAMPILKAN SAPAAN -->
+        {% if active_page == 'home' %}
+        <div class="welcome-text">
+            <p id="greeting"></p>
+            <h1>{{ username }} <span style="font-size: 1.2rem;">👋</span></h1>
+        </div>
+
+        <!-- JIKA DI HALAMAN LAIN, TAMPILKAN JUDUL & TOMBOL KEMBALI -->
+        {% else %}
+        <div class="page-header">
+            <a href="javascript:history.back()" class="back-button">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <h1 class="page-title">{{ page_title }}</h1>
+        </div>
+        {% endif %}
+
+        <!-- Dropdown Profil selalu ada jika header ditampilkan -->
+        <div class="dropdown">
+            <a href="#" class="profile-trigger" data-bs-toggle="dropdown">
+                <img src="{{ avatar or 'https://ui-avatars.com/api/?background=FDB5CE&name=' + (username or 'U') }}"
+                    width="40" height="40">
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end custom-dropdown">
+                <li>
+                    <div class="user-info-header">
+                        <span class="d-block fw-bold text-main">{{ username }} ({{ role }})</span>
+                        <span class="d-block text-muted small" style="font-size: 0.75rem;">{{ email }}</span>
+                    </div>
+                </li>
+                <li><a class="dropdown-item" href="{{ url_for('main.profil') }}"><i class="bi bi-person"></i> Profil
+                        Saya</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('main.pengaturan') }}"><i class="bi bi-gear"></i>
+                        Pengaturan</a></li>
+
+                <li>
+                    <div class="dropdown-item" onclick="toggleThemeFromRow(event)">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-moon-stars"></i>
+                            <span>Mode Gelap</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="theme-switch">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </li>
+                <li>
+                    <hr class="dropdown-divider">
+                </li>
+                <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i
+                            class="bi bi-box-arrow-right"></i> Keluar</a></li>
+            </ul>
+        </div>
+    </header>
+    {% endif %}
+
+    <!-- BAGIAN 2: CONTENT WRAPPER DENGAN OPSI FULLSCREEN -->
+    <div class="{% if fullscreen_mode %}content-wrapper-fullscreen{% else %}content-wrapper{% endif %}">
+        {% block content %}
+        <!-- Konten spesifik halaman akan masuk di sini -->
+        {% endblock %}
+    </div>
+
+    <!-- BAGIAN 3: NAVIGASI & FAB YANG BISA DI-RENDER SECARA KONDISIONAL -->
+    {% if show_nav is not defined or show_nav %}
+    <nav class="bottom-nav">
+        <div class="nav-container">
+            <a href="{{ url_for('main.home') }}" class="nav-item {{ 'active' if active_page == 'home' else '' }}">
+                <i class="bi bi-house-door-fill"></i>
+                <span>Home</span>
+            </a>
+            <a href="{{ url_for('calendar.index') }}"
+                class="nav-item {{ 'active' if active_page == 'jadwal' else '' }}">
+                <i class="bi bi-calendar4-event"></i>
+                <span>Jadwal</span>
+            </a>
+            <a href="javascript:void(0)" class="nav-item fab-btn d-none d-lg-flex" id="mainFabBtn" onclick="toggleFabMenu()">
+                <div class="fab-icon-wrapper"><i class="bi-grid-fill"></i></div>
+            </a>
+
+            <a href="{{ url_for('notifications.undangan') }}" class="nav-item {{ 'active' if active_page == 'undangan' else '' }}">
+                <i class="bi bi-envelope"></i>
+                {% if nav_undangan_count is defined and nav_undangan_count > 0 %}
+                <span class="nav-badge">{{ nav_undangan_count }}</span>
+                {% endif %}
+                <span>Undangan</span>
+            </a>
+
+            <a href="{{ url_for('notifications.notif') }}"
+                class="nav-item {{ 'active' if active_page == 'notif' else '' }}">
+                <i class="bi bi-bell"></i>
+                {% if nav_notif_count is defined and nav_notif_count > 0 %}
+                <span class="nav-badge">{{ nav_notif_count }}</span>
+                {% endif %}
+                <span>Notif</span>
+            </a>
+
+        </div>
+    </nav>
+    <div class="fab-overlay" id="fabOverlay" onclick="toggleFabMenu()"></div>
+    <div class="fab-panel" id="fabPanel">
+        <div class="fab-header">
+            <span class="text-muted small fw-bold text-uppercase ls-1">Quick Actions</span>
+        </div>
+
+        <!-- Load Contextual Actions -->
+        {% include 'components/fab_actions.html' %}
+
+    </div>
+
+    <!-- MOBILE SPEED DIAL FAB -->
+    {% include 'components/fab_speed_dial.html' %}
+
+    {% endif %}
+
+    <!-- SCRIPTS -->
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    {% if not is_debug %}
+    <script>
+        function urlBase64ToUint8Array(base64String) {
+            const padding = '='.repeat((4 - base64String.length % 4) % 4);
+            const base64 = (base64String + padding)
+                .replace(/\-/g, '+')
+                .replace(/_/g, '/');
+            const rawData = window.atob(base64);
+            const outputArray = new Uint8Array(rawData.length);
+            for (let i = 0; i < rawData.length; ++i) {
+                outputArray[i] = rawData.charCodeAt(i);
+            }
+            return outputArray;
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register("/sw.js")
+                    .then(registration => {
+                        console.log('ServiceWorker registration successful');
+
+                        // Push Notification Logic
+                        if ('PushManager' in window) {
+                            registration.pushManager.getSubscription()
+                                .then(async function (subscription) {
+                                    if (subscription) {
+                                        // Update subscription on server in case it changed or user is new login
+                                        // But for now just return
+                                        return subscription;
+                                    }
+
+                                    try {
+                                        const response = await fetch('/api/push_key');
+                                        const data = await response.json();
+                                        const vapidPublicKey = data.publicKey;
+                                        const convertedVapidKey = urlBase64ToUint8Array(vapidPublicKey);
+
+                                        return registration.pushManager.subscribe({
+                                            userVisibleOnly: true,
+                                            applicationServerKey: convertedVapidKey
+                                        });
+                                    } catch (e) {
+                                        console.log('Push subscription aborted or failed', e);
+                                        return null;
+                                    }
+                                }).then(function (subscription) {
+                                    if (subscription) {
+                                        fetch('/api/subscribe', {
+                                            method: 'POST',
+                                            headers: {
+                                                'Content-Type': 'application/json',
+                                            },
+                                            body: JSON.stringify({
+                                                subscription_info: subscription
+                                            }),
+                                        });
+                                    }
+                                });
+                        }
+                    })
+                    .catch(err => {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+            });
+        }
+    </script>
+    {% endif %}
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

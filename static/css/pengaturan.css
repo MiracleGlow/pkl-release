@@ -1,0 +1,129 @@
+/* --- Settings Page Styling --- */
+
+/* 1. Custom Navigation Pills */
+.custom-pills .nav-link {
+    color: var(--text-muted);
+    background: transparent;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    transition: all 0.2s ease;
+    text-align: left;
+}
+
+.custom-pills .nav-link i {
+    font-size: 1.2rem;
+    margin-right: 12px;
+    transition: transform 0.2s;
+}
+
+.custom-pills .nav-link:hover {
+    background: var(--primary-light);
+    color: var(--primary-color);
+}
+
+.custom-pills .nav-link.active {
+    background: var(--primary-color);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+}
+
+.custom-pills .nav-link.active i {
+    transform: scale(1.1);
+}
+
+/* 2. Custom Input Styles (Override Bootstrap) */
+.custom-input {
+    background-color: var(--bg-body);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    border-radius: 10px;
+    padding: 10px 15px;
+}
+
+.custom-input:focus {
+    background-color: var(--bg-card);
+    border-color: var(--primary-color);
+    color: var(--text-main);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.custom-input:read-only {
+    background-color: rgba(0,0,0,0.02);
+    color: var(--text-muted);
+}
+
+/* 3. Custom Switches (Lebih Besar & Modern) */
+.form-switch .custom-switch {
+    width: 3em;
+    height: 1.5em;
+    cursor: pointer;
+    background-color: #cbd5e1; /* Gray default */
+    border-color: #cbd5e1;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+}
+
+.form-switch .custom-switch:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+/* Dark Mode Switch Specific Adjustment */
+[data-theme="dark"] .form-switch .custom-switch {
+    background-color: #4b5563;
+    border-color: #4b5563;
+}
+[data-theme="dark"] .form-switch .custom-switch:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+/* 4. Responsive Adjustments */
+@media (max-width: 991.98px) {
+    /* Ubah navigasi vertikal menjadi horizontal scroll di mobile/tablet */
+    .custom-pills {
+        flex-direction: row !important;
+        overflow-x: auto;
+        white-space: nowrap;
+        padding-bottom: 5px;
+        margin-bottom: 0;
+        /* Hide Scrollbar */
+        -ms-overflow-style: none;  /* IE and Edge */
+        scrollbar-width: none;  /* Firefox */
+    }
+    
+    .custom-pills::-webkit-scrollbar {
+        display: none;
+    }
+
+    .custom-pills .nav-link {
+        margin-bottom: 0;
+        margin-right: 10px;
+        white-space: nowrap;
+        padding: 10px 15px;
+        font-size: 0.9rem;
+    }
+    
+    .card-native.sticky-lg-top {
+        position: relative !important;
+        top: 0 !important;
+        z-index: 1;
+        margin-bottom: 0;
+        background: transparent;
+        box-shadow: none;
+        border: none;
+        padding: 0 !important;
+    }
+}
+
+/* Animations */
+.fade-in-up {
+    animation: fadeInUp 0.5s ease-out;
+}
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}

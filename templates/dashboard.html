@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/notif.css') }}">
+<link href="{{ url_for('static', filename='css/remixicon/remixicon.css') }}" rel="stylesheet">
+<style>
+/* Dashboard Undangan Widget */
+.undangan-widget-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-left: 3px solid #22c55e;
+    border-radius: 12px;
+    text-decoration: none !important;
+    color: inherit;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.undangan-widget-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+}
+[data-theme="dark"] .undangan-widget-card:hover {
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+}
+.undangan-widget-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(34, 197, 94, 0.12);
+    color: #16a34a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+.undangan-widget-body {
+    flex: 1;
+    min-width: 0;
+}
+.undangan-widget-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin: 0 0 4px 0;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.undangan-widget-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+.undangan-widget-meta i {
+    color: #22c55e;
+    margin-right: 3px;
+}
+.undangan-widget-time {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    flex-shrink: 0;
+    margin-left: auto;
+    white-space: nowrap;
+    padding-top: 2px;
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- === 1. AGENDA HARI INI === -->
+<div class="section-header d-flex justify-content-between align-items-center mb-3">
+    <h6 class="m-0 fw-bold text-main"><i class="ri-calendar-event-line text-primary me-1"></i> Agenda Hari Ini</h6>
+    <a href="{{ url_for('calendar.index') }}" class="btn-pill-action">
+        <i class="ri-calendar-line text-primary"></i> Kalender
+    </a>
+</div>
+
+<div class="mb-4">
+    {% if today_agenda %}
+    <div class="d-flex flex-column gap-2">
+        {% for agenda in today_agenda %}
+        <div class="card-native dashboard-agenda-card">
+            <div class="d-flex align-items-center gap-3">
+                <div class="agenda-time-block text-center flex-shrink-0">
+                    <div class="fw-bold text-primary" style="font-size: 1rem; line-height: 1.1;">{{ agenda.start_time_str }}</div>
+                    <div class="text-muted" style="font-size: 0.7rem;">{{ agenda.end_time_str }}</div>
+                </div>
+                <div class="agenda-divider"></div>
+                <div class="flex-grow-1">
+                    <h6 class="mb-1 fw-bold text-main" style="font-size: 0.95rem;">{{ agenda.title }}</h6>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% if agenda.team_name %}
+                        <span class="badge-subtle badge-secondary">{{ agenda.team_name }}</span>
+                        {% endif %}
+                        <span class="badge-subtle badge-primary text-capitalize">{{ agenda.type }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card-native text-center py-4">
+        <i class="ri-calendar-check-line text-muted" style="font-size: 2rem;"></i>
+        <p class="small text-muted mb-0 mt-2">Tidak ada agenda hari ini.</p>
+    </div>
+    {% endif %}
+</div>
+
+
+<!-- === 2. UNDANGAN BELUM KONFIRMASI === -->
+{% if pending_undangan %}
+<div class="section-header d-flex justify-content-between align-items-center mb-3">
+    <h6 class="m-0 fw-bold text-main"><i class="ri-mail-unread-line" style="color: #22c55e;"></i> Undangan Belum Dikonfirmasi</h6>
+    <a href="{{ url_for('notifications.undangan') }}" class="btn-pill-action">
+        <i class="ri-arrow-right-s-line text-primary"></i> Lihat Semua
+    </a>
+</div>
+
+<div class="mb-4">
+    <div class="d-flex flex-column gap-2">
+        {% for item in pending_undangan %}
+        <a href="{{ url_for('notifications.undangan') }}" class="undangan-widget-card text-decoration-none">
+            <div class="undangan-widget-icon">
+                <i class="ri-calendar-event-line"></i>
+            </div>
+            <div class="undangan-widget-body">
+                <h6 class="undangan-widget-title">{{ item.title }}</h6>
+                <div class="undangan-widget-meta">
+                    {% if item.event_day_str %}
+                    <span><i class="ri-calendar-line"></i>{{ item.event_day_str }}</span>
+                    {% endif %}
+                    {% if item.event_clock_str %}
+                    <span><i class="ri-time-line"></i>{{ item.event_clock_str }}</span>
+                    {% endif %}
+                    {% if item.location %}
+                    <span><i class="ri-map-pin-line"></i>{{ item.location }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            <span class="undangan-widget-time">{{ item.relative_time }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+
+<!-- === 3. NOTIFIKASI TERBARU === -->
+<div class="section-header d-flex justify-content-between align-items-center mb-3">
+    <h6 class="m-0 fw-bold text-main"><i class="ri-notification-3-line text-primary me-1"></i> Notifikasi Terbaru</h6>
+    {% if unread_count > 0 %}
+    <span class="badge bg-danger rounded-pill" style="font-size: 0.7rem;">{{ unread_count }} Baru</span>
+    {% endif %}
+</div>
+
+<div class="mb-4">
+    <div class="d-flex flex-column gap-2">
+        {% if recent_notifs %}
+        {% for item in recent_notifs[:3] %}
+        <a href="{{ url_for('notifications.notif') }}" class="text-decoration-none">
+            <div class="notif-card-new {{ 'unread' if item.is_unread else '' }}">
+                <div class="notif-icon-col">
+                    <div class="icon-box {{ item.ui_bg_class }}">
+                        <i class="{{ item.ui_icon }}"></i>
+                    </div>
+                </div>
+
+                <div class="notif-content-col">
+                    <div class="notif-header-flex">
+                        <h4 class="notif-title-new notif-title">{{ item.title }}</h4>
+                        <span class="relative-time">{{ item.relative_time }}</span>
+                    </div>
+
+                    <p class="notif-desc-new">{{ item.clean_content }}</p>
+
+                    {% if item.ui_meta %}
+                    <div class="notif-meta-line {{ item.ui_meta_class }}">
+                        <i class="{{ item.ui_meta_icon }}"></i> <span>{{ item.ui_meta }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    {% if item.is_unread %}<div class="unread-dot"></div>{% endif %}
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+        {% else %}
+        <div class="card-native text-center py-4">
+            <i class="ri-notification-off-line text-muted" style="font-size: 2rem;"></i>
+            <p class="small text-muted mb-0 mt-2">Belum ada notifikasi.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

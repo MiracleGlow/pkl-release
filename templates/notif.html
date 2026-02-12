@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block page_title %}Notifikasi{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/notif.css') }}">
+<link href="{{ url_for('static', filename='css/remixicon/remixicon.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+
+<!-- Main Tab Navigation -->
+<div class="main-tabs-nav">
+    <button class="main-tab-btn active" data-tab="tab-inbox">
+        Notifikasi Saya
+        {% if unread_count > 0 %}
+        <span class="badge-pill">{{ unread_count }}</span>
+        {% endif %}
+    </button>
+
+    {% if show_sent_tab %}
+    <button class="main-tab-btn" data-tab="tab-sent">
+        Terkirim
+    </button>
+    {% endif %}
+</div>
+
+<!-- === TAB 1: NOTIFIKASI SAYA (INBOX) === -->
+<!-- === TAB 1: NOTIFIKASI SAYA (INBOX) === -->
+<div id="tab-inbox" class="tab-pane active">
+
+    <div class="action-bar mb-4">
+        <div class="filter-scroll">
+            <button class="filter-chip active" onclick="filterNotif('all')">Semua</button>
+            <button class="filter-chip" onclick="filterNotif('unread')">Belum Dibaca</button>
+            <button class="filter-chip" onclick="filterNotif('pengumuman')">Pengumuman</button>
+            <button class="filter-chip" onclick="filterNotif('peringatan')">Peringatan</button>
+            <button class="filter-chip" onclick="filterNotif('pengingat')">Pengingat</button>
+        </div>
+    </div>
+
+    {% if notifications_list %}
+    <div class="notif-list-container">
+        {% for item in notifications_list %}
+        <div class="notif-card-new {{ 'unread' if item.is_unread else '' }}" data-id="{{ item.id }}"
+            data-type="{{ item.category }}" data-unread="{{ 'true' if item.is_unread else 'false' }}"
+            data-updated-at="{{ 'true' if item.updated_at else 'false' }}" data-deadline="{{ item.deadline_iso }}"
+            data-deadline-str="{{ item.deadline_str }}"
+            data-response-type="{{ item.response_type if item.response_type else '' }}"
+            data-confirmation-status="{{ item.confirmation_status if item.confirmation_status else '' }}"
+            data-purpose="{{ item.purpose if item.purpose else '' }}"
+            data-location="{{ item.location if item.location else '' }}"
+            data-event-time="{{ item.event_time_str if item.event_time_str else '' }}"
+            data-event-time-iso="{{ item.event_time_iso if item.event_time_iso else '' }}"
+            data-event-day="{{ item.event_day_str if item.event_day_str else '' }}"
+            data-event-clock="{{ item.event_clock_str if item.event_clock_str else '' }}"
+            data-sender="{{ item.sender_display }}" data-target="{{ item.target_display }}" onclick="openNotif(this)">
+
+            <!-- Icon Column -->
+            <div class="notif-icon-col">
+                <div class="icon-box {{ item.ui_bg_class }}">
+                    <i class="{{ item.ui_icon }}"></i>
+                </div>
+            </div>
+
+            <!-- Content Column -->
+            <div class="notif-content-col">
+                <div class="notif-header-flex">
+                    <!-- Title using specific styling, mapped for JS modal as well -->
+                    <h4 class="notif-title-new notif-title">{{ item.title }}</h4> <!-- JS reads .notif-title -->
+                    <span class="relative-time">{{ item.relative_time }}</span>
+                </div>
+
+                <p class="notif-desc-new">{{ item.clean_content }}</p>
+
+                {% if item.ui_meta %}
+                <div class="notif-meta-line {{ item.ui_meta_class }}">
+                    <i class="{{ item.ui_meta_icon }}"></i> <span>{{ item.ui_meta }}</span>
+                </div>
+                {% endif %}
+
+                <!-- Hidden elements for JS Modal logic compat -->
+                <span class="status-text d-none">{{ item.category|upper }}</span>
+                <span class="time-text d-none">{{ item.relative_time }}</span>
+                {% if item.is_unread %}<div class="unread-dot"></div>{% endif %}
+                <div class="notif-raw-content" style="display: none;">{{ item.content|safe }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state text-center mt-5">
+        <i class="ri-notification-off-line" style="font-size: 3rem; color: #cbd5e1;"></i>
+        <p class="text-muted mt-2">Tidak ada notifikasi baru.</p>
+    </div>
+    {% endif %}
+</div>
+
+
+<!-- === TAB 2: NOTIFIKASI TERKIRIM (SENT) === -->
+{% if show_sent_tab %}
+<div id="tab-sent" class="tab-pane">
+    {% if sent_notifs %}
+    <div class="notif-list mt-3">
+        {% for item in sent_notifs %}
+        <div class="notif-card-new has-actions" data-id="{{ item.id }}" data-type="{{ item.category }}"
+            data-unread="false" data-updated-at="{{ 'true' if item.updated_at else 'false' }}"
+            data-deadline="{{ item.deadline_iso }}" data-deadline-str="{{ item.deadline_str }}"
+            data-purpose="{{ item.purpose if item.purpose else '' }}"
+            data-location="{{ item.location if item.location else '' }}"
+            data-event-time="{{ item.event_time_str if item.event_time_str else '' }}"
+            data-event-time-iso="{{ item.event_time_iso if item.event_time_iso else '' }}"
+            data-event-day="{{ item.event_day_str if item.event_day_str else '' }}"
+            data-event-clock="{{ item.event_clock_str if item.event_clock_str else '' }}"
+            data-sender="{{ item.sender_display }}" data-target="{{ item.target_display }}" onclick="openNotif(this)">
+
+            <div class="notif-icon-col">
+                <div class="icon-box bg-blue-500">
+                    <i class="ri-send-plane-2-line"></i>
+                </div>
+            </div>
+
+            <div class="notif-content-col">
+                <div class="notif-header-flex">
+                    <h4 class="notif-title-new notif-title">{{ item.title }}</h4>
+                    <span class="relative-time">
+                        {{ item.time_str }}
+                        {% if item.updated_at %}<span class="edited-status">(diedit)</span>{% endif %}
+                    </span>
+                </div>
+                <p class="notif-desc-new">{{ item.content|striptags }}</p>
+
+                <div class="notif-meta-line text-blue">
+                    <i class="ri-user-received-line"></i> <span>Ke: {{ item.target_type|upper }}</span>
+                    <span class="ml-2 text-muted" style="font-weight: 400; font-size: 0.75em; margin-left: 4px;">({{
+                        item.group_label }})</span>
+                </div>
+
+                {% if item.has_responses %}
+                <div class="response-stats-badge"
+                    onclick="event.stopPropagation(); openResponseOverview('{{ item.id }}')">
+                    <i class="ri-discuss-line"></i>
+                    <span class="response-total">{{ item.response_count }} Respon</span>
+                    {% if item.category == 'undangan' %}
+                    <span class="response-detail hadir">Hadir: {{ item.hadir_count }}</span>
+                    <span class="response-detail izin">Izin: {{ item.izin_count }}</span>
+                    {% if item.pending_count > 0 %}
+                    <span class="response-detail pending">Pending: {{ item.pending_count }}</span>
+                    {% endif %}
+                    {% endif %}
+                    <span class="response-view-btn"><i class="ri-eye-line"></i> Lihat</span>
+                </div>
+                {% endif %}
+
+                <div class="notif-raw-content" style="display: none;">
+                    {% if item.category != 'undangan' %}
+                    <p><strong>Target:</strong> {{ item.target_display }}</p>
+                    <hr>
+                    {% endif %}
+                    {{ item.content|safe }}
+                </div>
+                <!-- Hidden elements for JS compatibility -->
+                <span class="status-text d-none">TERKIRIM</span>
+                <span class="time-text d-none">{{ item.time_str }}</span>
+            </div>
+
+            <div class="notif-actions-col">
+                <div class="card-action-buttons">
+                    <a href="{{ url_for('notifications.edit_notif', notif_id=item.id) }}" class="action-btn"
+                        title="Edit Notifikasi" onclick="event.stopPropagation()">
+                        <i class="ri-pencil-line"></i>
+                    </a>
+                    <button class="action-btn delete-btn" data-id="{{ item.id }}" title="Hapus Notifikasi"
+                        onclick="event.stopPropagation(); handleDeleteNotification(this)">
+                        <i class="ri-delete-bin-line"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state text-center mt-5">
+        <i class="ri-send-plane-line" style="font-size: 3rem; color: #cbd5e1;"></i>
+        <h3 class="h6 text-muted mt-2">Belum ada pesan terkirim</h3>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Response data for JS (hidden, used by openResponseOverview) -->
+{% for notif_id, data in responses_grouped.items() %}
+<script type="application/json" id="resp-data-{{ notif_id }}">
+[
+{% for r in data.responses %}
+    {
+        "id": {{ r.response_id | tojson }},
+        "user_id": {{ r.responder_id | tojson }},
+        "avatar": {{ r.responder_avatar | tojson }},
+        "name": {{ r.responder_name | tojson }},
+        "time": {{ r.response_time_str | tojson }},
+        "type": {{ r.response_type | tojson }},
+        "text": {{ r.response_text | tojson if r.response_text else 'null' }},
+        "category": {{ data.category | tojson if data.category else 'null' }},
+        "confirmation_status": {{ r.confirmation_status | tojson if r.confirmation_status else 'null' }},
+        "progress": {
+            {% if r.progress %}
+            "status": {{ r.progress.status | tojson }},
+            "description": {{ r.progress.description | tojson }},
+            "time": {{ r.progress.time_str | tojson }},
+            "attachments": [
+                {% for att in r.progress.attachments %}
+                {
+                    "path": {{ att.file_path | tojson }},
+                    "name": {{ att.file_name | tojson }},
+                    "is_link": {{ att.is_external_link | tojson }}
+                }{{ "," if not loop.last }}
+                {% endfor %}
+            ]
+            {% else %}
+            "status": null
+            {% endif %}
+        },
+        "attachments": [
+            {% for att in r.attachments %}
+            {
+                "path": {{ att.file_path | tojson }},
+                "name": {{ att.file_name | tojson }},
+                "is_link": {{ att.is_external_link | tojson }}
+            }{{ "," if not loop.last }}
+            {% endfor %}
+        ]
+    }{{ "," if not loop.last }}
+{% endfor %}
+]
+</script>
+<span id="resp-title-{{ notif_id }}" style="display:none;">{{ data.title }}</span>
+{% endfor %}
+{% endif %}
+
+<!-- === MODAL POPUP DETAIL === -->
+<div id="notifModal" class="notif-modal-overlay">
+    <div class="notif-modal-panel">
+        <div class="modal-header">
+            <div id="modalMetaHeader" class="d-flex flex-column">
+                <span id="modalCategory" class="status-text">KATEGORI</span>
+                <div>
+                    <span id="modalTime" class="time-text">Waktu</span>
+                    <span id="modalEditedStatus" class="edited-status"></span>
+                </div>
+
+            </div>
+            <button class="close-btn" onclick="closeNotif()">
+                <i class="ri-close-line"></i>
+            </button>
+        </div>
+        <h3 id="modalTitle" class="modal-title-text" style="margin-bottom: 10px;">Judul Notifikasi</h3>
+        <div id="modalDeadlineContainer" class="deadline-badge" style="display: none; margin-bottom: 15px;">
+            <i class="ri-calendar-check-line"></i>
+            <div class="deadline-text-wrapper">
+                <span id="modalDeadlineLabel">Konfirmasi kehadiran</span>
+                <span id="modalDeadlineSubtitle" class="deadline-subtitle"></span>
+            </div>
+        </div>
+        <div id="modalBody" class="modal-content-body"></div>
+        <div id="modalFooter" class="modal-footer"></div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- Templates for JS -->
+
+
+<template id="t-response-table-row">
+    <tr>
+        <td style="white-space: nowrap;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <img class="avatar-img" src=""
+                    style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover;">
+                <span class="responder-name"></span>
+            </div>
+        </td>
+        <td><span style="font-weight: 600;" class="response-badge"></span></td>
+        <td class="response-status"></td>
+        <td style="white-space: nowrap; color: #64748b; font-size: 0.8rem;" class="response-time"></td>
+        <td class="response-note"></td>
+        <td class="response-action"></td>
+    </tr>
+</template>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/notif.js') }}"></script>
+{% endblock %}

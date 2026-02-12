@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block page_title %}Struktur Organisasi{% endblock %}
+
+{% block extra_css %}
+<link href="{{ url_for('static', filename='css/remixicon/remixicon.css') }}" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/struktur-view.css') }}">
+{% endblock %}
+
+{% block content %}
+    <div class="sv-container">
+
+        <!-- Org Identity Header -->
+        <div class="org-header-card" style="animation: svFadeInUp 0.4s ease both;">
+            <div class="org-logo-wrapper">
+                <img class="org-logo"
+                     src="{{ url_for('static', filename='uploads/system/images/' ~ org_logo) }}"
+                     alt="{{ org_name }}"
+                     onerror="this.src='{{ url_for('static', filename='uploads/system/images/default_logo.png') }}'">
+            </div>
+            <h1 class="org-name">{{ org_name }}</h1>
+            <p class="org-subtitle">Struktur Organisasi</p>
+
+            <!-- Stats -->
+            <div class="org-stats">
+                <div class="org-stat">
+                    <div class="org-stat-value" id="stat-members">-</div>
+                    <div class="org-stat-label">Anggota</div>
+                </div>
+                <div class="org-stat">
+                    <div class="org-stat-value" id="stat-fields">-</div>
+                    <div class="org-stat-label">Bidang</div>
+                </div>
+                <div class="org-stat">
+                    <div class="org-stat-value" id="stat-units">-</div>
+                    <div class="org-stat-label">Unit</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic Content (loaded via JS) -->
+        <div id="sv-content"></div>
+
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/struktur-view.js') }}"></script>
+{% endblock %}

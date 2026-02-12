@@ -1,0 +1,86 @@
+<div class="fab-grid">
+
+    {# --- 0. HALAMAN UNDANGAN --- #}
+    {% if active_page == 'undangan' %}
+    <a href="{{ url_for('notifications.tambahnotif', category='undangan') }}" class="grid-item">
+        <div class="icon-box-grid bg-soft-green"><i class="bi bi-calendar-event"></i></div>
+        <span class="grid-label">Buat Undangan</span>
+    </a>
+
+    {# --- 1. HALAMAN NOTIFIKASI --- #}
+    {% elif active_page == 'notif' %}
+    <a href="{{ url_for('notifications.tambahnotif', category='pengumuman') }}" class="grid-item">
+        <div class="icon-box-grid bg-soft-blue"><i class="bi bi-megaphone"></i></div>
+        <span class="grid-label">Kirim Pengumuman</span>
+    </a>
+    <a href="{{ url_for('notifications.tambahnotif', category='peringatan') }}" class="grid-item">
+        <div class="icon-box-grid bg-soft-red"><i class="bi bi-exclamation-triangle"></i></div>
+        <span class="grid-label">Kirim Peringatan</span>
+    </a>
+
+
+    {% elif active_page == 'jadwal' %}
+    <a href="javascript:void(0)"
+        onclick="if(typeof selectToday === 'function') { selectToday(); toggleFabMenu(); } else { window.location.reload(); }"
+        class="grid-item">
+        <div class="icon-box-grid bg-soft-blue"><i class="bi bi-calendar-plus"></i></div>
+        <span class="grid-label">Agenda Hari Ini</span>
+    </a>
+    <a href="{{ url_for('calendar.index') }}" class="grid-item">
+        <div class="icon-box-grid bg-soft-orange"><i class="bi bi-calendar-week"></i></div>
+        <span class="grid-label">Lihat Bulan Ini</span>
+    </a>
+
+    {# --- 4. HALAMAN STRUKTUR ORGANISASI --- #}
+    {% elif active_page == 'struktur' %}
+    {% if session.role == 'superadmin' %}
+    <a href="javascript:void(0)" onclick="enableEditMode(); toggleFabMenu();" class="grid-item">
+        <div class="icon-box-grid bg-soft-orange"><i class="bi bi-pencil"></i></div>
+        <span class="grid-label">Edit Struktur</span>
+    </a>
+    <a href="javascript:void(0)" onclick="saveStructure(); toggleFabMenu();" class="grid-item">
+        <div class="icon-box-grid bg-soft-green"><i class="bi bi-save"></i></div>
+        <span class="grid-label">Simpan Perubahan</span>
+    </a>
+    {% endif %}
+    <a href="{{ url_for('main.profil') }}" class="grid-item">
+        <div class="icon-box-grid bg-soft-blue"><i class="bi bi-person"></i></div>
+        <span class="grid-label">Profil Saya</span>
+    </a>
+
+    {# --- 5. HALAMAN CHAT AI --- #}
+    {% elif active_page == 'chat' %}
+    <a href="#" onclick="location.reload();" class="grid-item">
+        <div class="icon-box-grid bg-soft-blue"><i class="bi bi-arrow-clockwise"></i></div>
+        <span class="grid-label">Topik Baru</span>
+    </a>
+
+    {# --- 6. DEFAULT / DASHBOARD (HOME) --- #}
+    {% else %}
+    <a href="{{ url_for('main.chat') }}" class="grid-item">
+        <div class="icon-box-grid bg-soft-red"><i class="bi bi-chat"></i></div>
+        <span class="grid-label">Chat AI</span>
+    </a>
+
+    {% if session.role == 'superadmin' %}
+    <a href="{{ url_for('admin.kelola_user') }}" class="grid-item">
+        <div class="icon-box-grid bg-soft-primary"><i class="bi bi-person-fill-gear"></i></div>
+        <span class="grid-label">Kelola User</span>
+    </a>
+    <a href="{{ url_for('structure.kelola_struktur') }}" class="grid-item">
+        <div class="icon-box-grid bg-soft-cyan"><i class="bi bi-diagram-3"></i></div>
+        <span class="grid-label">Kelola Struktur</span>
+    </a>
+    <a href="{{ url_for('admin.pengaturan_organisasi') }}" class="grid-item">
+        <div class="icon-box-grid bg-soft-orange"><i class="bi bi-building-gear"></i></div>
+        <span class="grid-label">Pengaturan Organisasi</span>
+    </a>
+    {% else %}
+    <a href="{{ url_for('structure.struktur_organisasi') }}" class="grid-item">
+        <div class="icon-box-grid bg-soft-cyan"><i class="bi bi-people"></i></div>
+        <span class="grid-label">Struktur Organisasi</span>
+    </a>
+    {% endif %}
+    {% endif %}
+
+</div>

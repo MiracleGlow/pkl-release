@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block page_title %}Undangan{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/undangan.css') }}">
+<link href="{{ url_for('static', filename='css/remixicon/remixicon.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+
+<!-- Main Tab Navigation -->
+<div class="main-tabs-nav">
+    <button class="main-tab-btn active" data-tab="tab-inbox">
+        Undangan Saya
+        {% if unread_count > 0 %}
+        <span class="badge-pill">{{ unread_count }}</span>
+        {% endif %}
+    </button>
+
+    {% if show_sent_tab %}
+    <button class="main-tab-btn" data-tab="tab-sent">
+        Terkirim
+    </button>
+    {% endif %}
+</div>
+
+<!-- === TAB 1: UNDANGAN SAYA (INBOX) === -->
+<div id="tab-inbox" class="tab-pane active">
+
+    <div class="action-bar mb-4">
+        <div class="filter-scroll">
+            <button class="filter-chip active" onclick="filterUndangan('all')">Semua</button>
+            <button class="filter-chip" onclick="filterUndangan('unread')">Belum Dibaca</button>
+            <button class="filter-chip" onclick="filterUndangan('unanswered')">Belum Ditanggapi</button>
+        </div>
+    </div>
+
+    {% if notifications_list %}
+    <div class="undangan-list-container">
+        {% for item in notifications_list %}
+        <div class="undangan-card {{ 'unread' if item.is_unread else '' }}" 
+            data-id="{{ item.id }}"
+            data-unread="{{ 'true' if item.is_unread else 'false' }}"
+            data-updated-at="{{ 'true' if item.updated_at else 'false' }}"
+            data-deadline="{{ item.deadline_iso }}"
+            data-deadline-str="{{ item.deadline_str }}"
+            data-response-type="{{ item.response_type if item.response_type else '' }}"
+            data-confirmation-status="{{ item.confirmation_status if item.confirmation_status else '' }}"
+            data-purpose="{{ item.purpose if item.purpose else '' }}"
+            data-location="{{ item.location if item.location else '' }}"
+            data-event-time="{{ item.event_time_str if item.event_time_str else '' }}"
+            data-event-time-iso="{{ item.event_time_iso if item.event_time_iso else '' }}"
+            data-event-day="{{ item.event_day_str if item.event_day_str else '' }}"
+            data-event-clock="{{ item.event_clock_str if item.event_clock_str else '' }}"
+            data-sender="{{ item.sender_display }}"
+            data-target="{{ item.target_display }}"
+            onclick="openUndangan(this)">
+
+            <!-- Status Accent -->
+            <div class="card-accent"></div>
+
+            <!-- Card Header -->
+            <div class="card-top-row">
+                <div class="card-icon-badge">
+                    <i class="ri-calendar-event-line"></i>
+                </div>
+                <div class="card-title-area">
+                    <h4 class="undangan-title notif-title">{{ item.title }}</h4>
+                    <span class="relative-time">{{ item.relative_time }}</span>
+                </div>
+                {% if item.is_unread %}<div class="unread-dot"></div>{% endif %}
+            </div>
+
+            <!-- Event Info Grid - Directly visible on card -->
+            <div class="event-info-grid">
+                {% if item.purpose %}
+                <div class="event-info-item">
+                    <i class="ri-mail-star-line"></i>
+                    <span>{{ item.purpose }}</span>
+                </div>
+                {% endif %}
+                {% if item.event_day_str %}
+                <div class="event-info-item">
+                    <i class="ri-calendar-line"></i>
+                    <span>{{ item.event_day_str }}</span>
+                </div>
+                {% endif %}
+                {% if item.event_clock_str %}
+                <div class="event-info-item">
+                    <i class="ri-time-line"></i>
+                    <span>{{ item.event_clock_str }}</span>
+                </div>
+                {% endif %}
+                {% if item.location %}
+                <div class="event-info-item">
+                    <i class="ri-map-pin-line"></i>
+                    <span>{{ item.location }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Card Footer: Status + Sender -->
+            <div class="card-bottom-row">
+                {% if item.response_type == 'hadir' and item.confirmation_status == 'approved' %}
+                    <span class="status-pill status-hadir"><i class="ri-check-double-line"></i> Hadir (Terverifikasi)</span>
+                {% elif item.response_type == 'hadir' %}
+                    <span class="status-pill status-hadir-pending"><i class="ri-check-line"></i> Hadir (Menunggu)</span>
+                {% elif item.response_type == 'izin' and item.confirmation_status == 'approved' %}
+                    <span class="status-pill status-izin"><i class="ri-close-circle-line"></i> Izin (Terverifikasi)</span>
+                {% elif item.response_type == 'izin' and item.confirmation_status == 'rejected' %}
+                    <span class="status-pill status-rejected"><i class="ri-error-warning-line"></i> Izin (Ditolak)</span>
+                {% elif item.response_type == 'izin' %}
+                    <span class="status-pill status-izin-pending"><i class="ri-close-circle-line"></i> Izin (Menunggu)</span>
+                {% else %}
+                    <span class="status-pill status-waiting"><i class="ri-hourglass-line"></i> Menunggu Respon</span>
+                {% endif %}
+                <span class="sender-label"><i class="ri-user-star-line"></i> {{ item.sender_display.split('(')[0]|trim }}</span>
+            </div>
+
+            <!-- Hidden elements for modal -->
+            <span class="status-text d-none">UNDANGAN</span>
+            <span class="time-text d-none">{{ item.relative_time }}</span>
+            <div class="notif-raw-content" style="display: none;">{{ item.content|safe }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state text-center mt-5">
+        <i class="ri-calendar-event-line" style="font-size: 3rem; color: #cbd5e1;"></i>
+        <p class="text-muted mt-2">Belum ada undangan.</p>
+    </div>
+    {% endif %}
+</div>
+
+
+<!-- === TAB 2: UNDANGAN TERKIRIM (SENT) === -->
+{% if show_sent_tab %}
+<div id="tab-sent" class="tab-pane">
+    {% if sent_notifs %}
+    <div class="undangan-list-container mt-3">
+        {% for item in sent_notifs %}
+        <div class="undangan-card sent-card has-actions" 
+            data-id="{{ item.id }}"
+            data-unread="false"
+            data-updated-at="{{ 'true' if item.updated_at else 'false' }}"
+            data-deadline="{{ item.deadline_iso }}"
+            data-deadline-str="{{ item.deadline_str }}"
+            data-purpose="{{ item.purpose if item.purpose else '' }}"
+            data-location="{{ item.location if item.location else '' }}"
+            data-event-time="{{ item.event_time_str if item.event_time_str else '' }}"
+            data-event-time-iso="{{ item.event_time_iso if item.event_time_iso else '' }}"
+            data-event-day="{{ item.event_day_str if item.event_day_str else '' }}"
+            data-event-clock="{{ item.event_clock_str if item.event_clock_str else '' }}"
+            data-sender="{{ item.sender_display }}"
+            data-target="{{ item.target_display }}"
+            onclick="openUndangan(this)">
+
+            <div class="card-accent accent-sent"></div>
+
+            <div class="card-top-row">
+                <div class="card-icon-badge sent">
+                    <i class="ri-send-plane-2-line"></i>
+                </div>
+                <div class="card-title-area">
+                    <h4 class="undangan-title notif-title">{{ item.title }}</h4>
+                    <span class="relative-time">
+                        {{ item.time_str }}
+                        {% if item.updated_at %}<span class="edited-status">(diedit)</span>{% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Event Info (compact for sent) -->
+            <div class="event-info-grid compact">
+                {% if item.event_day_str %}
+                <div class="event-info-item">
+                    <i class="ri-calendar-line"></i>
+                    <span>{{ item.event_day_str }}</span>
+                </div>
+                {% endif %}
+                {% if item.event_clock_str %}
+                <div class="event-info-item">
+                    <i class="ri-time-line"></i>
+                    <span>{{ item.event_clock_str }}</span>
+                </div>
+                {% endif %}
+                {% if item.location %}
+                <div class="event-info-item">
+                    <i class="ri-map-pin-line"></i>
+                    <span>{{ item.location }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="sent-meta-row">
+                <span class="target-label"><i class="ri-user-received-line"></i> Ke: {{ item.target_display }}</span>
+                <div class="card-actions-inline">
+                    <a href="{{ url_for('notifications.edit_notif', notif_id=item.id) }}" class="action-btn" title="Edit Undangan" onclick="event.stopPropagation()">
+                        <i class="ri-pencil-line"></i>
+                    </a>
+                    <button class="action-btn delete-btn" data-id="{{ item.id }}" title="Hapus Undangan" onclick="event.stopPropagation(); handleDeleteUndangan(this)">
+                        <i class="ri-delete-bin-line"></i>
+                    </button>
+                </div>
+            </div>
+
+            {% if item.has_responses %}
+            <div class="response-stats-badge" onclick="event.stopPropagation(); openResponseOverview('{{ item.id }}')">
+                <i class="ri-discuss-line"></i>
+                <span class="response-total">{{ item.response_count }} Respon</span>
+                <span class="response-detail hadir">Hadir: {{ item.hadir_count }}</span>
+                <span class="response-detail izin">Izin: {{ item.izin_count }}</span>
+                {% if item.pending_count > 0 %}
+                <span class="response-detail pending">Pending: {{ item.pending_count }}</span>
+                {% endif %}
+                <span class="response-view-btn"><i class="ri-eye-line"></i> Lihat</span>
+            </div>
+            {% endif %}
+
+            <div class="notif-raw-content" style="display: none;">{{ item.content|safe }}</div>
+            <span class="status-text d-none">TERKIRIM</span>
+            <span class="time-text d-none">{{ item.time_str }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state text-center mt-5">
+        <i class="ri-send-plane-line" style="font-size: 3rem; color: #cbd5e1;"></i>
+        <h3 class="h6 text-muted mt-2">Belum ada undangan terkirim</h3>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Response data for JS (hidden, used by openResponseOverview) -->
+{% for notif_id, data in responses_grouped.items() %}
+<script type="application/json" id="resp-data-{{ notif_id }}">
+[
+{% for r in data.responses %}
+    {
+        "id": {{ r.response_id | tojson }},
+        "user_id": {{ r.responder_id | tojson }},
+        "avatar": {{ r.responder_avatar | tojson }},
+        "name": {{ r.responder_name | tojson }},
+        "time": {{ r.response_time_str | tojson }},
+        "type": {{ r.response_type | tojson }},
+        "text": {{ r.response_text | tojson if r.response_text else 'null' }},
+        "category": "undangan",
+        "confirmation_status": {{ r.confirmation_status | tojson if r.confirmation_status else 'null' }},
+        "progress": {
+            {% if r.progress %}
+            "status": {{ r.progress.status | tojson }},
+            "description": {{ r.progress.description | tojson }},
+            "time": {{ r.progress.time_str | tojson }},
+            "attachments": [
+                {% for att in r.progress.attachments %}
+                {
+                    "path": {{ att.file_path | tojson }},
+                    "name": {{ att.file_name | tojson }},
+                    "is_link": {{ att.is_external_link | tojson }}
+                }{{ "," if not loop.last }}
+                {% endfor %}
+            ]
+            {% else %}
+            "status": null
+            {% endif %}
+        },
+        "attachments": [
+            {% for att in r.attachments %}
+            {
+                "path": {{ att.file_path | tojson }},
+                "name": {{ att.file_name | tojson }},
+                "is_link": {{ att.is_external_link | tojson }}
+            }{{ "," if not loop.last }}
+            {% endfor %}
+        ]
+    }{{ "," if not loop.last }}
+{% endfor %}
+]
+</script>
+<span id="resp-title-{{ notif_id }}" style="display:none;">{{ data.title }}</span>
+{% endfor %}
+{% endif %}
+
+<!-- === MODAL DETAIL UNDANGAN === -->
+<div id="undanganModal" class="undangan-modal-overlay">
+    <div class="undangan-modal-panel">
+        <div class="modal-header">
+            <div id="modalMetaHeader" class="d-flex flex-column">
+                <span id="modalCategory" class="category-badge-green">UNDANGAN</span>
+                <div>
+                    <span id="modalTime" class="time-text">Waktu</span>
+                    <span id="modalEditedStatus" class="edited-status"></span>
+                </div>
+            </div>
+            <button class="close-btn" onclick="closeUndangan()">
+                <i class="ri-close-line"></i>
+            </button>
+        </div>
+        <h3 id="modalTitle" class="modal-title-text" style="margin-bottom: 10px;">Judul Undangan</h3>
+        
+        <div id="modalBody" class="modal-content-body">
+            <div id="modalDeadlineContainer" class="deadline-badge" style="display: none; margin-bottom: 15px;">
+                <i class="ri-calendar-check-line"></i>
+                <div class="deadline-text-wrapper">
+                    <span id="modalDeadlineLabel">Konfirmasi kehadiran</span>
+                    <span id="modalDeadlineSubtitle" class="deadline-subtitle"></span>
+                </div>
+            </div>
+
+            <!-- Invitation Summary -->
+            <div id="modalInvitationSummary" class="invitation-summary">
+                <table class="invitation-table">
+                    <tr>
+                        <td class="invitation-label-cell"><i class="ri-mail-star-line"></i> Keperluan</td>
+                        <td class="invitation-value-cell highlight" id="invPurpose"></td>
+                    </tr>
+                    <tr>
+                        <td class="invitation-label-cell"><i class="ri-calendar-event-line"></i> Hari</td>
+                        <td class="invitation-value-cell" id="invDay"></td>
+                    </tr>
+                    <tr>
+                        <td class="invitation-label-cell"><i class="ri-time-line"></i> Pukul</td>
+                        <td class="invitation-value-cell" id="invClock"></td>
+                    </tr>
+                    <tr>
+                        <td class="invitation-label-cell"><i class="ri-map-pin-line"></i> Lokasi</td>
+                        <td class="invitation-value-cell" id="invLocation"></td>
+                    </tr>
+                    <tr>
+                        <td class="invitation-label-cell"><i class="ri-user-star-line"></i> Pengirim</td>
+                        <td class="invitation-value-cell" id="invSender"></td>
+                    </tr>
+                    <tr>
+                        <td class="invitation-label-cell"><i class="ri-group-line"></i> Target</td>
+                        <td class="invitation-value-cell" id="invTarget"></td>
+                    </tr>
+                </table>
+            </div>
+
+            <div id="modalBodyContent"></div>
+        </div>
+        <div id="modalFooter" class="modal-footer"></div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/undangan.js') }}"></script>
+{% endblock %}

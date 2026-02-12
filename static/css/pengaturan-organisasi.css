@@ -1,0 +1,209 @@
+/* --- Pengaturan Organisasi Page --- */
+
+/* 1. Custom Navigation Pills (reuse from pengaturan.css) */
+.custom-pills .nav-link {
+    color: var(--text-muted);
+    background: transparent;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    transition: all 0.2s ease;
+    text-align: left;
+}
+
+.custom-pills .nav-link i {
+    font-size: 1.2rem;
+    margin-right: 12px;
+    transition: transform 0.2s;
+}
+
+.custom-pills .nav-link:hover {
+    background: var(--primary-light);
+    color: var(--primary-color);
+}
+
+.custom-pills .nav-link.active {
+    background: var(--primary-color);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+}
+
+.custom-pills .nav-link.active i {
+    transform: scale(1.1);
+}
+
+/* 2. Custom Input */
+.custom-input {
+    background-color: var(--bg-body);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    border-radius: 10px;
+    padding: 10px 15px;
+}
+
+.custom-input:focus {
+    background-color: var(--bg-card);
+    border-color: var(--primary-color);
+    color: var(--text-main);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+/* 3. Preview Card */
+.preview-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    background: var(--bg-body);
+    border-radius: 14px;
+    border: 1px dashed var(--border-color);
+}
+
+.preview-logo-wrapper img,
+.preview-logo-placeholder {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.preview-logo-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary-light);
+    color: var(--primary-color);
+    font-size: 1.5rem;
+}
+
+/* 4. Current Logo Section */
+.current-logo-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.current-logo-wrapper {
+    width: 140px;
+    height: 140px;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 3px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-body);
+    transition: border-color 0.3s;
+}
+
+.current-logo-wrapper:hover {
+    border-color: var(--primary-color);
+}
+
+.current-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.current-logo-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+}
+
+/* 5. Upload Zone */
+.upload-zone {
+    border: 2px dashed var(--border-color);
+    border-radius: 14px;
+    padding: 32px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: var(--bg-body);
+}
+
+.upload-zone:hover {
+    border-color: var(--primary-color);
+    background: var(--primary-light);
+}
+
+.upload-zone.drag-over {
+    border-color: var(--primary-color);
+    background: var(--primary-light);
+    transform: scale(1.01);
+}
+
+.upload-zone-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.upload-preview {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-align: left;
+}
+
+.upload-preview img {
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 2px solid var(--border-color);
+}
+
+.upload-preview-info {
+    display: flex;
+    flex-direction: column;
+}
+
+/* 6. Section Title */
+.section-title {
+    color: var(--text-main);
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 1.1rem;
+}
+
+/* 7. Modal Override */
+.modal-content {
+    background-color: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+}
+
+/* 8. Responsive */
+@media (max-width: 767.98px) {
+    .preview-card {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .current-logo-wrapper {
+        width: 110px;
+        height: 110px;
+    }
+
+    .upload-zone {
+        padding: 24px 16px;
+    }
+
+    .upload-preview {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .upload-preview img {
+        width: 80px;
+        height: 80px;
+    }
+}

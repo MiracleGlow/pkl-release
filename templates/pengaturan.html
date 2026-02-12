@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Pengaturan{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pengaturan.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid fade-in-up pb-5 p-0">
+
+    <div class="row g-lg-4 g-3">
+        <!-- SIDEBAR NAVIGASI -->
+        <div class="col-lg-3 col-md-4">
+            <div class="card-native p-3 sticky-lg-top" style="top: 100px; z-index: 10;">
+                <div class="nav flex-column nav-pills custom-pills" id="v-pills-tab" role="tablist"
+                    aria-orientation="vertical">
+
+                    <button class="nav-link active mb-2" id="v-pills-notif-tab" data-bs-toggle="pill"
+                        data-bs-target="#v-pills-notif" type="button" role="tab">
+                        <i class="bi bi-bell"></i>
+                        <span>Notifikasi</span>
+                    </button>
+
+                    <button class="nav-link mb-2" id="v-pills-about-tab" data-bs-toggle="pill"
+                        data-bs-target="#v-pills-about" type="button" role="tab">
+                        <i class="bi bi-info-circle"></i>
+                        <span>Tentang Aplikasi</span>
+                    </button>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- KONTEN UTAMA -->
+        <div class="col-lg-9 col-md-8">
+            <div class="tab-content" id="v-pills-tabContent">
+
+                <!-- TAB 1: NOTIFIKASI -->
+                <div class="tab-pane fade show active" id="v-pills-notif" role="tabpanel">
+                    <div class="card-native">
+                        <h5 class="section-title mb-4">Pengaturan Notifikasi</h5>
+
+                        <div class="notification-item">
+                            <div class="d-flex gap-3 align-items-center">
+                                <div class="icon-box bg-soft-blue rounded-circle flex-shrink-0"
+                                    style="width: 40px; height: 40px;">
+                                    <i class="bi bi-bell-fill"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1 text-main">Aktifkan Notifikasi</h6>
+                                    <p class="text-muted small m-0">Izinkan perangkat ini untuk menampilkan notifikasi
+                                        dari sistem.</p>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input custom-switch" type="checkbox"
+                                        id="notifPermissionSwitch">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: TENTANG APLIKASI -->
+                <div class="tab-pane fade" id="v-pills-about" role="tabpanel">
+                    <div class="card-native mb-4">
+                        <div class="text-center mb-4">
+                            <img src="{{ url_for('static', filename='icons/icon-192.png') }}" alt="Ozify Logo"
+                                class="mb-3 rounded-circle" style="width: 80px; height: 80px; object-fit: contain;">
+                            <h4 class="fw-bold text-main mb-1">Ozify</h4>
+                            <span class="badge rounded-pill" style="background: var(--primary-color);">v1.0.0</span>
+                        </div>
+
+                        <div class="border-top border-light-subtle pt-3">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <div class="d-flex align-items-start gap-3 py-2">
+                                        <i class="bi bi-app-indicator fs-5" style="color: var(--primary-color);"></i>
+                                        <div>
+                                            <span class="small text-muted d-block">Nama Aplikasi</span>
+                                            <span class="fw-medium text-main">Ozify</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="d-flex align-items-start gap-3 py-2">
+                                        <i class="bi bi-clipboard-check fs-5" style="color: var(--primary-color);"></i>
+                                        <div>
+                                            <span class="small text-muted d-block">Kegunaan</span>
+                                            <span class="fw-medium text-main">Platform Digital untuk mengelola struktur, notifikasi, kalender kegiatan kolaboratif, dan Undangan digital pada suatu organisasi.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="d-flex align-items-start gap-3 py-2">
+                                        <i class="bi bi-hash fs-5" style="color: var(--primary-color);"></i>
+                                        <div>
+                                            <span class="small text-muted d-block">Versi</span>
+                                            <span class="fw-medium text-main">1.0.0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="d-flex align-items-start gap-3 py-2">
+                                        <i class="bi bi-code-slash fs-5" style="color: var(--primary-color);"></i>
+                                        <div>
+                                            <span class="small text-muted d-block">Teknologi</span>
+                                            <span class="fw-medium text-main">Python (Flask) &middot; MySQL &middot; Bootstrap 5 &middot; JavaScript</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="d-flex align-items-start gap-3 py-2">
+                                        <i class="bi bi-people fs-5" style="color: var(--primary-color);"></i>
+                                        <div>
+                                            <span class="small text-muted d-block">Pengembang</span>
+                                            <span class="fw-medium text-main">Prima Mukti</span><br>
+                                            <span class="fw-medium text-main">Rendra Bagus Anggoro</span><br>
+                                            <span class="fw-medium text-main">Aprilliansyah Yusuf</span><br>
+                                            <span class="fw-medium text-main">Selvia Dela Puspita</span><br>
+                                            <span class="fw-medium text-main">Dina Marsha Isnaeni</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="d-flex align-items-start gap-3 py-2">
+                                        <i class="bi bi-calendar-event fs-5" style="color: var(--primary-color);"></i>
+                                        <div>
+                                            <span class="small text-muted d-block">Tahun Rilis</span>
+                                            <span class="fw-medium text-main">2026</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-native">
+                        <h6 class="section-title mb-3">Fitur Utama</h6>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center gap-2 p-2 rounded-3" style="background: var(--bg-body);">
+                                    <i class="bi bi-diagram-3-fill" style="color: var(--primary-color);"></i>
+                                    <span class="small text-main">Struktur Organisasi</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center gap-2 p-2 rounded-3" style="background: var(--bg-body);">
+                                    <i class="bi bi-megaphone-fill" style="color: var(--primary-color);"></i>
+                                    <span class="small text-main">Notifikasi & Pengumuman</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center gap-2 p-2 rounded-3" style="background: var(--bg-body);">
+                                    <i class="bi bi-calendar3" style="color: var(--primary-color);"></i>
+                                    <span class="small text-main">Kalender Kegiatan Kolaboratif</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center gap-2 p-2 rounded-3" style="background: var(--bg-body);">
+                                    <i class="bi bi-chat-dots-fill" style="color: var(--primary-color);"></i>
+                                    <span class="small text-main">AI Chatbot Asisten</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center gap-2 p-2 rounded-3" style="background: var(--bg-body);">
+                                    <i class="bi bi-person-badge-fill" style="color: var(--primary-color);"></i>
+                                    <span class="small text-main">Manajemen Anggota</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center gap-2 p-2 rounded-3" style="background: var(--bg-body);">
+                                    <i class="bi bi-envelope-paper-fill" style="color: var(--primary-color);"></i>
+                                    <span class="small text-main">Undangan Digital</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notifikasi (Hidden Default) -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1050">
+    <div id="settingsToast" class="toast align-items-center text-white bg-primary border-0" role="alert"
+        aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="bi bi-check-circle-fill me-2"></i> Pengaturan berhasil disimpan!
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/pengaturan.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block page_title %}Struktur Organisasi{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/struktur.css') }}">
+<style>
+    /* Inline styles for new structure elements if needed, 
+       ideally this goes to css but for now we keep it here or reuse logic */
+    .bidang-section {
+        background: #fff;
+        border: 1px solid #eef2f6;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    .bidang-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .division-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+    }
+    .section-title-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 30px;
+        margin-bottom: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="structure-container">
+    
+    <!-- Header Page -->
+    <div class="d-flex justify-content-between align-items-center mb-4 fade-in">
+        <div>
+            <h2 class="section-title mb-0">Atur Struktur</h2>
+            <p class="text-muted small m-0">Kelola peran, bidang, dan tim</p>
+        </div>
+        <button class="btn-primary-soft" onclick="saveStructure()">
+            <i class="bi bi-save"></i> Simpan
+        </button>
+    </div>
+
+    <!-- 1. PENGURUS HARIAN (Core) -->
+    <div class="section-label">Pengurus Harian</div>
+    
+    <!-- Ketua -->
+    <div class="role-section fade-in delay-1">
+        <div class="role-header">
+            <div class="icon-box bg-soft-blue"><i class="bi bi-star-fill"></i></div>
+            <span>Ketua</span>
+        </div>
+        <div class="slots-grid" id="slot-ketua"></div>
+    </div>
+
+    <!-- Sekretaris -->
+    <div class="role-section fade-in delay-2">
+        <div class="role-header">
+            <div class="icon-box bg-soft-purple"><i class="bi bi-journal-bookmark-fill"></i></div>
+            <span>Sekretaris</span>
+        </div>
+        <div class="slots-grid" id="slot-sekretaris"></div>
+    </div>
+
+    <!-- Bendahara -->
+    <div class="role-section fade-in delay-3">
+        <div class="role-header">
+            <div class="icon-box bg-soft-green"><i class="bi bi-cash-stack"></i></div>
+            <span>Bendahara</span>
+        </div>
+        <div class="slots-grid" id="slot-bendahara"></div>
+    </div>
+
+    <hr class="divider-soft my-4">
+
+    <!-- 2. BIDANG & DIVISI -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="section-label mb-0">Bidang & Divisi</div>
+        <button class="btn-add-team" onclick="createNewField()">
+            <i class="bi bi-plus-lg"></i> Tambah Bidang
+        </button>
+    </div>
+
+    <div id="fields-container" class="fade-in delay-4">
+        <!-- Rendered by JS -->
+    </div>
+
+    <hr class="divider-soft my-4">
+
+    <!-- 3. TIM BIASA -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="section-label mb-0">Tim Biasa (Tanpa Ketua)</div>
+        <button class="btn-add-team" onclick="createRegularTeam()">
+            <i class="bi bi-plus-lg"></i> Tambah Tim
+        </button>
+    </div>
+
+    <div id="regular-teams-container" class="fade-in delay-5 division-grid">
+        <!-- Rendered by JS -->
+    </div>
+
+    <div style="height: 100px;"></div>
+
+</div>
+
+<!-- MODAL: User Selector -->
+<div class="custom-modal-overlay" id="userModal">
+    <div class="custom-modal-panel">
+        <div class="modal-header-custom">
+            <h5>Pilih Anggota</h5>
+            <button class="btn-close-custom" onclick="closeUserModal()"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="search-bar-wrapper">
+            <i class="bi bi-search"></i>
+            <input type="text" id="userSearch" placeholder="Cari nama..." onkeyup="filterUsers()">
+        </div>
+        <div class="user-list-scroll" id="userListContainer"></div>
+    </div>
+</div>
+
+<!-- MODAL: Name Edit (Generic for Field, Division, Team) -->
+<div class="custom-modal-overlay" id="nameModal">
+    <div class="custom-modal-panel small-panel">
+        <div class="modal-header-custom">
+            <h5 id="nameModalTitle">Nama</h5>
+        </div>
+        <div class="p-3">
+            <input type="text" id="nameInput" class="form-control-custom" placeholder="Masukkan nama...">
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn-cancel w-50" onclick="closeNameModal()">Batal</button>
+                <button class="btn-confirm w-50" id="saveNameBtn">Simpan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/struktur.js') }}"></script>
+{% endblock %}

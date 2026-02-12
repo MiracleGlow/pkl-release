@@ -1,0 +1,120 @@
+{# --- MOBILE SPEED DIAL FAB (Role-Based) --- #}
+{# Menentukan role yang bisa mengirim notifikasi/undangan #}
+{% set can_send = session.role in ['superadmin','ketua','sekretaris','bendahara','ketua_divisi','ketua_bidang'] %}
+
+{# Kumpulkan aksi berdasarkan halaman aktif dan role #}
+{% set fab_items = [] %}
+
+{# --- HALAMAN UNDANGAN --- #}
+{% if active_page == 'undangan' %}
+    {% if can_send %}
+        {% set _ = fab_items.append({
+            'href': url_for('notifications.tambahnotif', category='undangan'),
+            'icon': 'bi-calendar-event',
+            'label': 'Buat Undangan',
+            'color': 'bg-soft-green'
+        }) %}
+    {% endif %}
+
+{# --- HALAMAN NOTIFIKASI --- #}
+{% elif active_page == 'notif' %}
+    {% if can_send %}
+        {% set _ = fab_items.append({
+            'href': url_for('notifications.tambahnotif', category='pengumuman'),
+            'icon': 'bi-megaphone',
+            'label': 'Kirim Pengumuman',
+            'color': 'bg-soft-blue'
+        }) %}
+        {% set _ = fab_items.append({
+            'href': url_for('notifications.tambahnotif', category='peringatan'),
+            'icon': 'bi-exclamation-triangle',
+            'label': 'Kirim Peringatan',
+            'color': 'bg-soft-red'
+        }) %}
+    {% endif %}
+
+{# --- HALAMAN JADWAL --- #}
+{% elif active_page == 'jadwal' %}
+    {% set _ = fab_items.append({
+        'href': "javascript:void(0)",
+        'icon': 'bi-calendar-plus',
+        'label': 'Agenda Hari Ini',
+        'color': 'bg-soft-blue',
+        'onclick': "if(typeof selectToday === 'function') { selectToday(); closeMobileFab(); } else { window.location.reload(); }"
+    }) %}
+    {% set _ = fab_items.append({
+        'href': url_for('calendar.index'),
+        'icon': 'bi-calendar-week',
+        'label': 'Lihat Bulan Ini',
+        'color': 'bg-soft-orange'
+    }) %}
+
+{# --- HALAMAN HOME / DASHBOARD --- #}
+{% elif active_page == 'home' %}
+    {% set _ = fab_items.append({
+        'href': url_for('main.chat'),
+        'icon': 'bi-chat',
+        'label': 'Chat AI',
+        'color': 'bg-soft-red'
+    }) %}
+    {% if session.role == 'superadmin' %}
+        {% set _ = fab_items.append({
+            'href': url_for('admin.kelola_user'),
+            'icon': 'bi-person-fill-gear',
+            'label': 'Kelola User',
+            'color': 'bg-soft-primary'
+        }) %}
+        {% set _ = fab_items.append({
+            'href': url_for('structure.kelola_struktur'),
+            'icon': 'bi-diagram-3',
+            'label': 'Kelola Struktur',
+            'color': 'bg-soft-cyan'
+        }) %}
+        {% set _ = fab_items.append({
+            'href': url_for('admin.pengaturan_organisasi'),
+            'icon': 'bi-building-gear',
+            'label': 'Pengaturan Organisasi',
+            'color': 'bg-soft-orange'
+        }) %}
+    {% else %}
+        {% set _ = fab_items.append({
+            'href': url_for('structure.struktur_organisasi'),
+            'icon': 'bi-people',
+            'label': 'Struktur Organisasi',
+            'color': 'bg-soft-cyan'
+        }) %}
+    {% endif %}
+{% endif %}
+
+{# --- RENDER MOBILE FAB --- #}
+{% if fab_items|length > 0 %}
+<div class="mobile-fab-container" data-fab-count="{{ fab_items|length }}"
+    {% if fab_items|length == 1 %}
+        data-fab-href="{{ fab_items[0].href }}"
+        {% if fab_items[0].onclick is defined %}data-fab-onclick="{{ fab_items[0].onclick }}"{% endif %}
+    {% endif %}>
+
+    {# Overlay #}
+    <div class="mobile-fab-overlay" id="mobileFabOverlay" onclick="closeMobileFab()"></div>
+
+    {# Speed Dial Items (hanya jika > 1 aksi) #}
+    {% if fab_items|length > 1 %}
+    <div class="mobile-fab-actions" id="mobileFabActions">
+        {% for item in fab_items|reverse %}
+        <div class="speed-dial-item" style="transition-delay: {{ loop.index0 * 0.05 }}s;">
+            <span class="speed-dial-label">{{ item.label }}</span>
+            <a href="{{ item.href }}" class="speed-dial-btn {{ item.color }}"
+                {% if item.onclick is defined %}onclick="{{ item.onclick }}"{% endif %}>
+                <i class="bi {{ item.icon }}"></i>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {# Tombol FAB Utama #}
+    <button class="mobile-fab-main" id="mobileFabBtn" onclick="toggleMobileFab()" aria-label="Quick Actions">
+        <i class="bi bi-plus"></i>
+    </button>
+</div>
+{% endif %}

@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block page_title %}Kalender{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/kalender.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- Pass session info to JS -->
+<script>
+    const CURRENT_USER_ID = {{ session.get('user_id', 0) }};
+    const CURRENT_USER_ROLE = "{{ session.get('role', 'member') }}";
+</script>
+
+<div class="calendar-container">
+    <!-- Kolom Utama (Kiri di Desktop) -->
+    <div class="calendar-main-column">
+        <div class="card-native calendar-widget-card">
+            <div class="calendar-header">
+                <span class="month-label" id="monthDisplay">Februari 2026</span>
+                <div class="calendar-nav-buttons">
+                    <button class="nav-btn" onclick="changeMonth(-1)"><i class="bi bi-chevron-left"></i></button>
+                    <button class="nav-btn" onclick="changeMonth(1)"><i class="bi bi-chevron-right"></i></button>
+                </div>
+            </div>
+            <div class="calendar-grid">
+                <div class="weekdays">
+                    <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+                </div>
+                <div class="days" id="calendarDays"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kolom Samping (Kanan di Desktop) -->
+    <div class="calendar-summary-column">
+        <div class="today-summary">
+            <div class="section-header">
+                <span class="section-title">Ringkasan Agenda</span>
+                <span class="date-badge" id="summaryDateBadge">Pilih Tanggal</span>
+            </div>
+
+            <!-- Filter Chips -->
+            <div class="filter-chips-container">
+                <div class="filter-chip active" data-filter="all" onclick="applyFilter('all')">Semua</div>
+                <div class="filter-chip" data-filter="kegiatan" onclick="applyFilter('kegiatan')">Jadwal Kegiatan</div>
+                <div class="filter-chip" data-filter="divisi" onclick="applyFilter('divisi')">Jadwal Divisi</div>
+                <div class="filter-chip" data-filter="event" onclick="applyFilter('event')">Event</div>
+            </div>
+            <div id="summaryList">
+                <div class="empty-state">
+                    <i class="bi bi-calendar-x"></i>
+                    <p>Klik tanggal pada kalender untuk melihat atau menambah agenda.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- BOTTOM SHEET / MODAL — CREATE / EDIT FORM -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal()"></div>
+<div class="sheet-content" id="agendaSheet">
+    <div class="sheet-header">
+        <div class="sheet-grabber"></div>
+        <div class="sheet-title" id="sheetDateTitle">Tambah Agenda</div>
+        <button class="close-btn" onclick="closeModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="sheet-body">
+        <div id="sheetAgendaList" class="sheet-agenda-container"></div>
+
+        <div class="add-agenda-form" id="addAgendaForm">
+            <h4 class="form-section-title" id="formSectionTitle">Tambah Agenda Baru</h4>
+
+            <!-- Type Selector -->
+            <div class="form-group">
+                <label class="form-label">Tipe Agenda</label>
+                <div class="type-selection-container">
+                    <div class="type-option active" onclick="selectType(this, 'kegiatan')">
+                        <div class="type-indicator kegiatan"></div>
+                        <span class="type-label">Jadwal Kegiatan</span>
+                    </div>
+                    <div class="type-option" onclick="selectType(this, 'divisi')">
+                        <div class="type-indicator divisi"></div>
+                        <span class="type-label">Jadwal Divisi</span>
+                    </div>
+                    <div class="type-option" onclick="selectType(this, 'event')">
+                        <div class="type-indicator event"></div>
+                        <span class="type-label">Event</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Title -->
+            <div class="form-group">
+                <label class="form-label">Judul</label>
+                <input type="text" class="form-input" id="eventTitle" placeholder="Contoh: Rapat Koordinasi">
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+                <label class="form-label">Deskripsi</label>
+                <textarea class="form-input" id="eventNote" rows="3" placeholder="Tambahkan detail..."></textarea>
+            </div>
+
+            <!-- Time (hidden for event stamp) -->
+            <div class="form-group" id="timeGroup">
+                <label class="form-label">Waktu Pelaksanaan</label>
+                <div class="form-row">
+                    <div class="form-col">
+                        <label class="form-label" style="font-size:0.75rem;margin-bottom:4px;">Mulai</label>
+                        <input type="time" class="form-input" id="eventTimeStart">
+                    </div>
+                    <div class="form-col">
+                        <label class="form-label" style="font-size:0.75rem;margin-bottom:4px;">Selesai</label>
+                        <input type="time" class="form-input" id="eventTimeEnd">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recurrence (hidden for event stamp) -->
+            <div class="form-group" id="recurrenceGroup">
+                <label class="form-label">Ulangi</label>
+                <select class="form-input" id="eventRecurrence">
+                    <option value="none">Tidak</option>
+                    <option value="daily">Setiap Hari</option>
+                    <option value="weekly">Setiap Minggu</option>
+                    <option value="monthly">Setiap Bulan</option>
+                </select>
+            </div>
+
+            <!-- Reminder Settings (hidden for event stamp) -->
+            <div class="form-group" id="reminderGroup">
+                <div class="toggle-row">
+                    <label class="form-label" style="margin-bottom:0;">Reminder</label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="eventReminderToggle" checked onchange="toggleReminderSelect()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="reminder-select-row" id="reminderSelectRow">
+                    <select class="form-input" id="eventReminderMinutes">
+                        <option value="5">5 menit sebelum</option>
+                        <option value="15">15 menit sebelum</option>
+                        <option value="30">30 menit sebelum</option>
+                        <option value="60" selected>1 jam sebelum</option>
+                        <option value="120">2 jam sebelum</option>
+                        <option value="1440">1 hari sebelum</option>
+                        <option value="2880">2 hari sebelum</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Division Selector (only for divisi type, visible to ketua_bidang) -->
+            <div class="form-group" id="divisionSelectGroup" style="display:none;">
+                <label class="form-label">Target Divisi</label>
+                <select class="form-input" id="targetDivision">
+                    <option value="">-- Pilih Divisi --</option>
+                </select>
+            </div>
+
+            <!-- Divisi auto-participant info -->
+            <div class="form-group" id="divisiInfoGroup" style="display:none;">
+                <div class="divisi-info-banner">
+                    <i class="bi bi-people-fill"></i>
+                    <span>Akan dikirim ke seluruh anggota divisi secara otomatis</span>
+                </div>
+            </div>
+
+            <!-- Participant Selector (hidden for event stamp & divisi) -->
+            <div class="form-group" id="participantGroup">
+                <label class="form-label">Peserta yang Terlibat</label>
+                <div class="participant-search-wrapper">
+                    <input type="text" class="form-input" id="participantSearch" placeholder="Cari nama...">
+                    <div class="participant-dropdown" id="participantDropdown"></div>
+                </div>
+                <div class="selected-participants" id="selectedParticipants"></div>
+            </div>
+
+            <input type="hidden" id="editEventId" value="">
+            <input type="hidden" id="editScope" value="single">
+
+            <button class="btn-primary" onclick="saveEvent()">Simpan Agenda</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- EVENT DETAIL MODAL -->
+<div class="detail-backdrop" id="detailBackdrop" onclick="closeDetailModal()"></div>
+<div class="detail-modal" id="detailModal">
+    <div class="detail-content">
+        <h3 id="detailTitle" class="detail-title"></h3>
+        <div class="detail-meta">
+            <span id="detailTime" class="detail-time"></span>
+            <span id="detailType" class="detail-badge"></span>
+        </div>
+        <div id="detailRecurrence" class="detail-recurrence" style="display:none;">
+            <i class="bi bi-arrow-repeat"></i> <span id="detailRecurrenceText"></span>
+        </div>
+        <div class="detail-body">
+            <label class="detail-label">Deskripsi:</label>
+            <p id="detailNote" class="detail-note-text">- Tidak ada deskripsi -</p>
+        </div>
+
+        <!-- Participants section -->
+        <div id="detailParticipantsSection" class="detail-participants-section" style="display:none;">
+            <label class="detail-label">Peserta (<span id="detailParticipantCount">0</span>)</label>
+            <div id="detailParticipantsList" class="participants-list"></div>
+        </div>
+
+        <!-- Reminder info -->
+        <div id="detailReminderInfo" class="detail-reminder-info" style="display:none;">
+            <i class="bi bi-bell-fill"></i> <span id="detailReminderText"></span>
+        </div>
+
+        <div class="detail-actions">
+            <button class="btn-primary" onclick="closeDetailModal()">Tutup</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- SCOPE DIALOG (for recurring events edit/delete) -->
+<div class="scope-backdrop" id="scopeBackdrop" onclick="closeScopeDialog()"></div>
+<div class="scope-dialog" id="scopeDialog">
+    <div class="scope-content">
+        <h4 class="scope-title" id="scopeTitle">Hapus Agenda Berulang</h4>
+        <p class="scope-desc">Agenda ini berulang. Apa yang ingin Anda lakukan?</p>
+        <button class="scope-btn" id="scopeSingleBtn">Hanya yang ini</button>
+        <button class="scope-btn" id="scopeUpcomingBtn">Ini dan yang akan datang</button>
+        <button class="scope-btn cancel" onclick="closeScopeDialog()">Batal</button>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/kalender.js') }}"></script>
+{% endblock %}

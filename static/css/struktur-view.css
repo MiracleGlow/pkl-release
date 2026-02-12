@@ -1,0 +1,726 @@
+/* ===== Struktur Organisasi View ===== */
+
+/* --- Org Header Card --- */
+.org-header-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-xl);
+    padding: 40px 24px 32px;
+    text-align: center;
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+}
+
+.org-header-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 120px;
+    background: linear-gradient(135deg, var(--primary-color), #7c3aed);
+    border-radius: var(--radius-xl) var(--radius-xl) 50% 50%;
+    opacity: 0.9;
+}
+
+.org-logo-wrapper {
+    position: relative;
+    z-index: 2;
+    margin-bottom: 16px;
+}
+
+.org-logo {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--bg-card);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    background: var(--bg-card);
+    aspect-ratio: 1;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.org-name {
+    position: relative;
+    z-index: 2;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0 0 4px;
+    line-height: 1.3;
+}
+
+.org-subtitle {
+    position: relative;
+    z-index: 2;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin: 0;
+    font-weight: 500;
+}
+
+/* --- Section Styles --- */
+.sv-section {
+    margin-bottom: 28px;
+    animation: svFadeInUp 0.5s ease both;
+}
+
+.sv-section:nth-child(2) { animation-delay: 0.1s; }
+.sv-section:nth-child(3) { animation-delay: 0.2s; }
+.sv-section:nth-child(4) { animation-delay: 0.3s; }
+
+.sv-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 16px;
+    padding-left: 4px;
+}
+
+.sv-section-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.sv-section-icon.blue { background: rgba(67, 97, 238, 0.12); color: var(--primary-color); }
+.sv-section-icon.purple { background: rgba(124, 58, 237, 0.12); color: #7c3aed; }
+.sv-section-icon.green { background: rgba(16, 185, 129, 0.12); color: #10b981; }
+
+/* --- Org Tree (Core Officers) --- */
+.org-tree {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+/* Ketua node */
+.tree-top-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    margin-bottom: 0;
+}
+
+/* Vertical line from Ketua down */
+.tree-top-node::after {
+    content: '';
+    position: absolute;
+    bottom: -32px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 32px;
+    background: var(--primary-color);
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+/* Container for Sekretaris & Bendahara */
+.tree-bottom-row {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 32px;
+    position: relative;
+    padding-top: 16px;
+}
+
+/* Horizontal connector — spans between the two child nodes */
+.tree-bottom-row::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    /* Span from 25% to 75% so it always connects the center of each child */
+    left: 25%;
+    right: 25%;
+    width: auto;
+    height: 2px;
+    background: var(--primary-color);
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+.tree-bottom-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    min-width: 130px;
+    flex: 1;
+    max-width: 200px;
+}
+
+/* Vertical line from horizontal connector down to each node */
+.tree-bottom-node::before {
+    content: '';
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 16px;
+    background: var(--primary-color);
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+/* --- Person Node (reusable) --- */
+.person-node {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 16px 14px 12px;
+    text-align: center;
+    min-width: 130px;
+    max-width: 160px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    transition: box-shadow 0.2s ease;
+}
+
+.person-node:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.person-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 8px;
+    border: 3px solid var(--primary-light);
+    background: var(--bg-body);
+    aspect-ratio: 1;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.person-avatar.small {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 6px;
+    border-width: 2px;
+}
+
+.person-name {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin: 0 0 4px;
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+.person-role {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.02em;
+    text-transform: capitalize;
+}
+
+.role-ketua { background: rgba(67, 97, 238, 0.12); color: var(--primary-color); }
+.role-sekretaris { background: rgba(16, 185, 129, 0.12); color: #10b981; }
+.role-bendahara { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
+.role-ketua-bidang { background: rgba(124, 58, 237, 0.12); color: #7c3aed; }
+.role-ketua-divisi { background: rgba(236, 72, 153, 0.12); color: #ec4899; }
+.role-member { background: rgba(107, 114, 128, 0.1); color: var(--text-muted); }
+
+.person-empty {
+    background: var(--bg-card);
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 16px 14px 12px;
+    text-align: center;
+    min-width: 130px;
+    max-width: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100px;
+}
+
+.person-empty-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.person-empty-text {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+/* --- Bidang / Field Cards --- */
+.field-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    margin-bottom: 16px;
+    border: 1px solid var(--border-color);
+}
+
+.field-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.08), rgba(67, 97, 238, 0.06));
+    border-bottom: 1px solid var(--border-color);
+}
+
+.field-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(124, 58, 237, 0.15);
+    color: #7c3aed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.field-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.field-name {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0 0 2px;
+}
+
+.field-leader-label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.field-leader-label img {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.field-leader-name {
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.field-body {
+    padding: 16px 18px;
+}
+
+.field-no-divisions {
+    text-align: center;
+    padding: 16px;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-style: italic;
+}
+
+/* --- Division Cards inside Field --- */
+.division-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.division-card {
+    background: var(--bg-body);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+}
+
+.division-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.division-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: rgba(236, 72, 153, 0.12);
+    color: #ec4899;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+.division-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.division-name {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0 0 1px;
+}
+
+.division-leader-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.division-leader-label img {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.division-leader-name {
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.division-members {
+    padding: 10px 14px;
+}
+
+.division-members-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0 0 8px;
+}
+
+.members-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.member-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 50px;
+    padding: 5px 12px 5px 5px;
+    transition: background 0.2s;
+}
+
+.member-chip:hover {
+    background: var(--primary-light);
+}
+
+.member-chip img {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.member-chip-name {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-main);
+    white-space: nowrap;
+}
+
+.no-members-text {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-style: italic;
+    padding: 4px 0;
+}
+
+/* --- Regular Team Cards --- */
+.team-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.team-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+}
+
+.team-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    background: rgba(16, 185, 129, 0.06);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.team-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.team-name {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0;
+}
+
+.team-count {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-left: auto;
+    font-weight: 500;
+}
+
+.team-body {
+    padding: 12px 16px;
+}
+
+/* --- Empty State --- */
+.sv-empty-state {
+    text-align: center;
+    padding: 60px 24px;
+    animation: svFadeInUp 0.5s ease both;
+}
+
+.sv-empty-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: var(--primary-color);
+    margin: 0 auto 16px;
+}
+
+.sv-empty-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 0 0 6px;
+}
+
+.sv-empty-desc {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* --- Loading --- */
+.sv-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 24px;
+    gap: 16px;
+}
+
+.sv-spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--border-color);
+    border-top-color: var(--primary-color);
+    border-radius: 50%;
+    animation: svSpin 0.8s linear infinite;
+}
+
+.sv-loading-text {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+/* --- Stats Bar --- */
+.org-stats {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 8px;
+    position: relative;
+    z-index: 2;
+}
+
+.org-stat {
+    text-align: center;
+}
+
+.org-stat-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1;
+}
+
+.org-stat-label {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-top: 2px;
+}
+
+/* --- Container --- */
+.sv-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding-bottom: 100px;
+}
+
+/* --- Animations --- */
+@keyframes svFadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes svSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* --- Responsive --- */
+@media (min-width: 576px) {
+    .division-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .team-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .tree-bottom-row {
+        gap: 48px;
+    }
+
+    .person-node {
+        min-width: 150px;
+        max-width: 180px;
+    }
+}
+
+@media (min-width: 768px) {
+    .org-header-card {
+        padding: 48px 32px 36px;
+    }
+
+    .org-header-card::before {
+        height: 140px;
+    }
+
+    .org-logo {
+        width: 110px;
+        height: 110px;
+    }
+
+    .org-name {
+        font-size: 1.6rem;
+    }
+
+    .tree-bottom-row {
+        gap: 72px;
+    }
+}
+
+@media (max-width: 400px) {
+    .tree-bottom-row {
+        gap: 12px;
+    }
+
+    .person-node {
+        min-width: 110px;
+        padding: 12px 10px 10px;
+    }
+
+    .person-avatar {
+        width: 44px;
+        height: 44px;
+    }
+
+    .person-name {
+        font-size: 0.76rem;
+    }
+
+    .org-stats {
+        gap: 14px;
+    }
+
+    .member-chip {
+        padding: 4px 10px 4px 4px;
+    }
+
+    .member-chip img {
+        width: 24px;
+        height: 24px;
+    }
+
+    .member-chip-name {
+        font-size: 0.72rem;
+    }
+}
